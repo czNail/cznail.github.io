@@ -26,7 +26,7 @@ try {
   for (const width of [375, 1280]) for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width, height: 960 }, reducedMotion: 'reduce' });
     await context.addInitScript(theme => localStorage.setItem('neil-homepage:theme', theme), theme);
-    for (const path of ['/', '/my-blog/', '/totp/']) {
+    for (const path of ['/', '/engineering-notes/', '/my-blog/', '/totp/']) {
       const page = await context.newPage();
       const errors = [];
       const githubRequests = [];
@@ -42,7 +42,7 @@ try {
       assert.equal(style.theme, theme, `${path}: theme`);
       assert.equal(style.overflow, false, `${path} at ${width}px: horizontal overflow`);
       assert.deepEqual(errors, [], `${path}: browser errors`);
-      if (path !== '/') {
+      if (path !== '/' && path !== '/engineering-notes/') {
         assert.equal(await page.locator('.site-ui-header, .site-ui-footer, .tools-menu').count(), 0, `${path}: homepage navigation`);
         const home = page.getByRole('link', { name: '返回个人主页', exact: true });
         assert.equal(await home.count(), 1, `${path}: one return link`);
@@ -58,6 +58,7 @@ try {
         const menu = page.locator('.site-ui-header .tools-popover');
         await menu.locator('a[href="/totp/"], a[href="https://cznail.github.io/totp/"]').waitFor();
         assert.equal(await menu.locator('a[href="/#tools"]').isVisible(), true);
+        assert.equal(await menu.locator('a[href="https://cznail.github.io/engineering-notes/"]').isVisible(), true, 'engineering notes tool entry');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('.site-ui-header details').getAttribute('open'), null);
         await summary.evaluate(element => element.blur());
@@ -110,6 +111,30 @@ try {
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       }
+      if (path === '/engineering-notes/') {
+        assert.equal(await page.locator('[data-topic="design"]').isVisible(), true, 'default design topic');
+        assert.equal(await page.locator('[data-topic-link]').count(), 5, 'five map topics');
+        await page.locator('[data-topic-link="learning"]').click();
+        await page.locator('[data-topic="learning"]').waitFor({state:'visible'});
+        assert.equal(await page.locator('[data-topic="design"]').isVisible(), false);
+        await page.locator('[data-view-link="cards"]').click();
+        await page.locator('#cards-view').waitFor({state:'visible'});
+        assert.ok(await page.locator('.idea-card').count() >= 20, 'cards derived from the notes');
+        assert.equal(await page.locator('#map-view').isVisible(), false);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'cards overflow');
+        await page.locator('[data-view-link="reading"]').click();
+        await page.locator('#reading-view').waitFor({state:'visible'});
+        await page.locator('[data-read-link="design"]').click();
+        await page.locator('#read-design').waitFor({state:'visible'});
+        assert.equal(await page.locator('#read-design h1').innerText(),'问题与设计');
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'reading overflow');
+        await page.locator('#read-design a[href="#read-validation"]').first().click();
+        await page.locator('#read-validation').waitFor({state:'visible'});
+        assert.equal(await page.locator('#read-design').isVisible(), false, 'internal note links switch reading topic');
+        assert.deepEqual(errors, [], 'engineering notes browser errors');
+        assert.deepEqual(githubRequests, [], 'engineering notes must not contact GitHub');
+        await page.goto(base + '/engineering-notes/', {waitUntil:'networkidle'});
+      }
       await page.screenshot({ path: `artifacts/site-ui/${path.replaceAll('/', '') || 'home'}-${width}-${theme}.png`, fullPage: true });
       // Long-form typography and client-side blog navigation need their own check.
       if (path === '/my-blog/' && width === 375 && theme === 'dark') {
@@ -146,8 +171,10 @@ try {
   await staticPage.locator('.site-ui-header summary').click();
   assert.equal(await staticPage.locator('.site-ui-header .tools-popover').isVisible(), true, 'native menu works without JS');
   assert.equal(await staticPage.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'), 'https://cznail.github.io/pg-playground/');
+  await staticPage.goto(base + '/engineering-notes/');
+  assert.equal(await staticPage.locator('.note-document:visible').count(), 5, 'all notes are readable without JS');
   await noJS.close();
-  console.log('Three sites: desktop/mobile, light/dark, navigation and cross-tab theme checks passed. Screenshots: artifacts/site-ui');
+  console.log('Four sites: desktop/mobile, light/dark, navigation and cross-tab theme checks passed. Screenshots: artifacts/site-ui');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
