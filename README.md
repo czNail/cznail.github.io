@@ -117,10 +117,10 @@ npm run refresh:posts
 
 1. 在共享包修改语义颜色、导航或主题行为，更新包版本。
 2. 执行 `node scripts/sync-site-ui.mjs --manifest`、`npm test`、`npm run check`、`npm run build`。
-3. `Shared site visual checks` 工作流将本次共享源码用于三个站点的构建，检查 375/1280px、浅色/深色、导航、菜单、跨站与跨标签主题，并上传截图。
+3. `Shared site visual checks` 工作流将本次共享源码用于五个站点的构建，检查 375/1280px、浅色/深色、导航、菜单、跨站与跨标签主题，并上传截图。
 4. 消费者按原有工作流生成升级 PR，合并后随各站发布；不要手工修改生成副本。
 
-本地跨站检查需要同级的 `homepage`、`my-blog`、`totp` 三个仓库。用 `node scripts/sync-site-ui.mjs --from ../homepage` 在消费者加载本地共享源码，各自构建后在主页运行 `npm run test:visual`。截图位于 `artifacts/site-ui`。测试也覆盖主页不请求 GitHub、作品唯一、两个独立操作、静态预览图片加载和无 JavaScript 浏览。
+本地跨站检查需要同级的 `homepage`、`my-blog`、`totp`、`pg-playground`、`pg-internals-explorer` 五个仓库。用 `node scripts/sync-site-ui.mjs --from ../homepage` 在消费者加载本地共享源码，各自构建后在主页运行 `npm run test:visual`。截图位于 `artifacts/site-ui`。测试也覆盖主页不请求 GitHub、作品唯一、两个独立操作、静态预览图片加载和无 JavaScript 浏览。
 
 [样式预览页](https://cznail.github.io/style-guide/) 集中展示颜色、排版和控件。
 

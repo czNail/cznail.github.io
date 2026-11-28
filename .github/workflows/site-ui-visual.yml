@@ -16,7 +16,7 @@ permissions:
 jobs:
   visual:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +29,14 @@ jobs:
         with:
           repository: czNail/totp
           path: totp
+      - uses: actions/checkout@v4
+        with:
+          repository: czNail/pg-playground
+          path: pg-playground
+      - uses: actions/checkout@v4
+        with:
+          repository: czNail/pg-internals-explorer
+          path: pg-internals-explorer
       - uses: pnpm/action-setup@v4
         with:
           version: 11.1.2
@@ -38,10 +46,10 @@ jobs:
           node-version: '24'
       - name: Use the current shared source in all consumers
         run: |
-          for app in my-blog totp; do
+          for app in my-blog totp pg-playground pg-internals-explorer; do
             (cd "$app" && node scripts/sync-site-ui.mjs --from ../homepage)
           done
-      - name: Build all three sites
+      - name: Build all five sites
         run: |
           cd homepage
           npm ci
@@ -55,6 +63,12 @@ jobs:
           npm ci
           npm test
           npm run build
+          cd ../pg-playground
+          npm ci
+          npm run build
+          cd ../pg-internals-explorer
+          node --test
+          node scripts/build.mjs
       - run: npx playwright install --with-deps chromium
         working-directory: homepage
       - run: npm run test:visual

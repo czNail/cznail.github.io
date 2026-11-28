@@ -4,8 +4,8 @@ import { readFile, stat, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const roots = { '/my-blog': resolve('../my-blog/dist'), '/totp': resolve('../totp/dist'), '': resolve('dist') };
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const roots = { '/my-blog': resolve('../my-blog/dist'), '/totp': resolve('../totp/dist'), '/pg-playground': resolve('../pg-playground/dist'), '/pg-internals-explorer': resolve('../pg-internals-explorer/dist'), '': resolve('dist') };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = createServer(async (request, response) => {
   try {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -26,7 +26,7 @@ try {
   for (const width of [375, 1280]) for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width, height: 960 }, reducedMotion: 'reduce' });
     await context.addInitScript(theme => localStorage.setItem('neil-homepage:theme', theme), theme);
-    for (const path of ['/', '/projects/', '/engineering-notes/', '/my-blog/', '/totp/']) {
+    for (const path of ['/', '/projects/', '/engineering-notes/', '/my-blog/', '/totp/', '/pg-playground/', '/pg-internals-explorer/']) {
       const page = await context.newPage();
       const errors = [];
       const githubRequests = [];
@@ -42,12 +42,34 @@ try {
       assert.equal(style.theme, theme, `${path}: theme`);
       assert.equal(style.overflow, false, `${path} at ${width}px: horizontal overflow`);
       assert.deepEqual(errors, [], `${path}: browser errors`);
-      if (!['/', '/projects/', '/engineering-notes/'].includes(path)) {
-        assert.equal(await page.locator('.site-ui-header, .site-ui-footer, .tools-menu').count(), 0, `${path}: homepage navigation`);
-        const home = page.getByRole('link', { name: '返回个人主页', exact: true });
-        assert.equal(await home.count(), 1, `${path}: one return link`);
-        assert.equal(await home.getAttribute('href'), '/');
+      assert.equal(await page.locator('.site-ui-header').count(),1,`${path}: exactly one shared header`);
+      assert.equal(await page.locator('.site-ui-footer').count(),1,`${path}: exactly one shared footer`);
+      assert.equal(await page.locator('.site-ui-header .site-ui-brand').getAttribute('href'),'/',`${path}: brand link`);
+      assert.equal(await page.locator('.site-ui-nav > a[href="/projects/"]').count(),1,`${path}: works navigation`);
+      assert.equal(await page.locator('.site-ui-nav > a[href="/my-blog/"]').count(),1,`${path}: blog navigation`);
+      assert.equal(await page.locator('[data-site-theme]').count(),1,`${path}: exactly one theme control`);
+      const metrics = await page.locator('.site-ui-inner').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,sticky:getComputedStyle(el.closest('header')).position}));
+      assert.equal(metrics.sticky,'sticky',`${path}: shared header behavior`);
+      assert.ok(Math.abs(metrics.width - (width===375?335:1120)) < 2,`${path}: common header width`);
+      const headerMenu=page.locator('.site-ui-header .tools-menu');
+      assert.equal(await headerMenu.getAttribute('data-tools-static'),'');
+      await headerMenu.locator('summary').click();
+      const items=headerMenu.locator('[data-tools-list] a');
+      assert.ok(await items.count()>=1);
+      assert.equal(await headerMenu.locator('a[href*="/engineering-notes/"]').count(),0);
+      assert.ok(await headerMenu.locator('small').evaluateAll(nodes=>nodes.every(node=>node.textContent.length<=34)));
+      await page.keyboard.press('Escape');
+      assert.equal(await headerMenu.getAttribute('open'),null);
+      if(path==='/my-blog/') assert.equal(await page.getByRole('navigation',{name:'博客导航'}).isVisible(),true);
+      if(path==='/pg-playground/') assert.equal(await page.locator('#editor').isVisible(),true);
+      if(path==='/pg-internals-explorer/') {
+        assert.equal(await page.locator('#stage').isVisible(),true);
+        await page.locator('#nav-labs').click();
+        await page.locator('#labs').waitFor({state:'visible'});
+        await page.locator('#nav-overview').click();
+        await page.locator('#overview').waitFor({state:'visible'});
       }
+      assert.deepEqual(githubRequests,[],`${path}: no live GitHub requests`);
       const button = page.locator('[data-site-theme]');
       await button.click();
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme === 'dark' ? 'light' : 'dark');
@@ -136,7 +158,7 @@ try {
         await page.waitForLoadState('networkidle');
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'blog article overflow');
-        assert.equal(await page.getByRole('link', { name: '返回个人主页', exact: true }).getAttribute('href'), '/');
+        assert.equal(await page.locator('.site-ui-header .site-ui-brand').getAttribute('href'), '/');
         assert.equal(await page.getByRole('navigation', { name: '博客导航' }).getByRole('link', { name: '搜索' }).isVisible(), true);
         await page.screenshot({ path: 'artifacts/site-ui/blog-article-375-dark.png', fullPage: true });
       }
@@ -148,7 +170,7 @@ try {
   const page = await context.newPage();
   await page.goto(base + '/');
   await page.locator('[data-site-theme]').click();
-  for (const path of ['/my-blog/', '/totp/']) {
+  for (const path of ['/my-blog/', '/totp/', '/pg-playground/', '/pg-internals-explorer/']) {
     await page.goto(base + path);
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark', `theme lost entering ${path}`);
   }
@@ -170,6 +192,12 @@ try {
   assert.equal(await staticPage.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'), 'https://cznail.github.io/pg-playground/');
   await staticPage.goto(base + '/engineering-notes/');
   assert.equal(await staticPage.locator('.note-document:visible').count(), 5, 'all notes are readable without JS');
+  for (const path of ['/my-blog/','/totp/','/pg-playground/','/pg-internals-explorer/']) {
+    await staticPage.goto(base+path);
+    assert.equal(await staticPage.locator('.site-ui-header').count(),1,`${path}: shared navigation is static HTML`);
+    await staticPage.locator('.site-ui-header summary').click();
+    assert.equal(await staticPage.locator('.site-ui-header .tools-popover').isVisible(),true);
+  }
   await noJS.close();
   console.log('All site views: desktop/mobile, light/dark, navigation and cross-tab theme checks passed. Screenshots: artifacts/site-ui');
 } finally {
