@@ -5,7 +5,7 @@ export const showcase = {
   details: {
     'miuread-koreader': {
       name: "觅阅 MiuRead", label: "阅读插件", icon: "book",
-      description: "觅阅 MiuRead 是面向 KOReader 的非官方微信读书客户端，支持微信书架、书籍下载、阅读进度同步及批注等功能。这里展示个人参与的 Fork，具体贡献为微信读书翻译模式与内部链接修复；完整项目由上游及社区共同维护。",
+      description: "觅阅 MiuRead 是面向 KOReader 的非官方微信读书客户端，支持微信书架、书籍下载、阅读进度同步及批注等功能。这是个人参与过的开源项目，由上游及社区共同维护。",
       features: ["KOReader","微信读书","开源贡献"],
     },
     'stellane': {

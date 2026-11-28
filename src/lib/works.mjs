@@ -1,4 +1,4 @@
-/** @typedef {{repository:string,name:string,label:string,category?:string,archived?:boolean,empty?:boolean,contribution?:{upstream:string,evidence:string,summary:string},description:string,tags:string[],url:string,icon:string,image?:string}} Project */
+/** @typedef {{repository:string,name:string,label:string,category?:string,archived?:boolean,empty?:boolean,contribution?:{upstream:string},description:string,tags:string[],url:string,icon:string,image?:string}} Project */
 /** @typedef {{repository:string,url:string,features:string[]}} Tool */
 /** @typedef {{name?:string,label?:string,icon?:string,description?:string,siteUrl?:string,features?:string[],preview?:string,previewAlt?:string}} WorkDetails */
 /** @typedef {Project & {toolUrl?:string,features:string[],preview?:string,previewAlt?:string}} Work */

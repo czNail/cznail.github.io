@@ -51,11 +51,11 @@ test('无效响应或中途分页失败不产出会清空页面的部分目录',
   assert.deepEqual(await listRepositories(async()=>[]),[]);
 });
 
-test('贡献过的Fork被收录并附证据；未参与的Fork不进入目录',async()=>{
+test('贡献过的Fork按静态名单收录并标注上游；未参与的Fork不进入目录',async()=>{
   const repos=await listRepositories(async()=>[{...raw('miuread-koreader'),fork:true},{...raw('ordinary-fork'),fork:true}]);
   assert.deepEqual(repos.map(r=>r.name),['miuread-koreader']);
   const projects=createCatalog(repos.map(r=>repositoryMetadata(r))).projects;
-  assert.ok(projects[0].contribution.evidence.includes('/commit/'));
+  assert.deepEqual(Object.keys(projects[0].contribution),['upstream']);
   assert.equal(projects[0].contribution.upstream,'https://github.com/miumiupy98-art/miuread-koreader');
 });
 test('归档和空仓库可以查看源码，但不作为在线工具',()=>{

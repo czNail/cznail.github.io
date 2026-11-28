@@ -5,7 +5,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import { works, profile } from '../../data/site';
 const originals=works.filter(project=>!project.contribution);
 const contributions=works.filter(project=>Boolean(project.contribution));
-const groups=[{id:'projects',en:'ORIGINAL WORKS',title:'原创项目',description:'自己发起、设计与维护的项目。',items:originals},{id:'contributions',en:'OPEN SOURCE',title:'开源贡献',description:'参与他人的项目，保留贡献记录与上游来源。',items:contributions}];
+const groups=[{id:'projects',en:'ORIGINAL WORKS',title:'原创项目',description:'自己发起、设计与维护的项目。',items:originals},{id:'contributions',en:'OPEN SOURCE',title:'开源贡献',description:'参与过的开源项目，标注 Fork 与上游来源。',items:contributions}];
 ---
 <Layout title="作品 · 木匠钉子" description="木匠钉子的公开原创 GitHub 项目、开源贡献、技术研究与实用工具。">
   <main id="main" class="wrap projects-page">

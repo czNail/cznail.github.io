@@ -10,7 +10,7 @@ const primaryUrl = project.toolUrl || project.url;
     <div class="project-identity">
       <span class="project-icon"><RepositoryIcon image={project.image} icon={project.icon} size={30}/></span>
       <div class="project-copy">
-        <div class="card-kind"><span>{project.label}</span>{project.archived && <span>已归档</span>}{project.empty && <span>暂无提交</span>}</div>
+        <div class="card-kind"><span>{project.label}</span>{project.contribution && <span class="fork-label">Fork · 开源贡献</span>}{project.archived && <span>已归档</span>}{project.empty && <span>暂无提交</span>}</div>
         <h3><a href={primaryUrl}>{project.name}</a></h3>
         {project.name.toLowerCase()!==project.repository.toLowerCase() && <span class="repo-name">{project.repository}</span>}
       </div>
@@ -18,11 +18,11 @@ const primaryUrl = project.toolUrl || project.url;
     {project.preview && <div class="project-preview"><img src={project.preview} alt={project.previewAlt || ''} width="1106" height="563" loading="lazy" decoding="async"/></div>}
   </div>
   <p class="project-description">{project.description}</p>
-  {project.contribution && <div class="contribution-note"><span class="contribution-label"><Icon name="network" size={15}/> Fork · 我的贡献</span><p>{project.contribution.summary}</p><div><a href={project.contribution.evidence}>贡献记录 <Icon name="arrow" size={12}/></a><a href={project.contribution.upstream}>上游项目 <Icon name="arrow" size={12}/></a></div></div>}
   {project.features.length>0 && <ul class="tags" aria-label="主要功能">{project.features.map(feature=><li>{feature}</li>)}</ul>}
   <div class="project-actions">
     <a class="work-primary" href={primaryUrl} aria-label={`${project.toolUrl ? '打开使用' : '查看项目'}：${project.name}`}>{project.toolUrl ? '打开使用' : '查看项目'} <Icon name="right" size={15}/></a>
     {project.toolUrl && <a class="source-link" href={project.url} aria-label={`查看源码：${project.name}`}>查看源码 <Icon name="arrow" size={14}/></a>}
+    {project.contribution && <a class="source-link upstream-link" href={project.contribution.upstream}>上游项目 <Icon name="arrow" size={14}/></a>}
     {project.toolUrl && <span class="availability"><i></i> 在线</span>}
   </div>
 </article>
@@ -49,11 +49,6 @@ const primaryUrl = project.toolUrl || project.url;
   .project-actions .source-link:hover{color:var(--accent)}
   .availability{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
   .availability i{width:6px;height:6px;background:var(--site-success);border-radius:50%}
-  .contribution-note{background:color-mix(in srgb,var(--warm) 9%,var(--card));border:1px solid color-mix(in srgb,var(--warm) 32%,var(--line));border-radius:9px;padding:12px 14px;margin:0 0 16px}
-  .contribution-label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;color:var(--text)}
-  .contribution-note p{font-size:12px;line-height:1.75;margin:5px 0;color:var(--muted)}
-  .contribution-note>div{display:flex;flex-wrap:wrap;gap:8px 14px}
-  .contribution-note a{font-size:11px;color:var(--accent);display:inline-flex;align-items:center;gap:4px;text-decoration:underline;text-underline-offset:3px}
   @media(max-width:950px){.project-card{padding:21px 20px 15px}.project-card h3{font-size:18px}.project-preview{flex-basis:100px;width:100px}.project-icon{flex-basis:43px;width:43px;height:43px}.project-identity{gap:10px}}
   @media(max-width:700px){.project-card{padding:20px 20px 15px}.project-card h3{font-size:19px}.project-body{min-height:65px;margin-bottom:14px}.project-card .project-description{font-size:13px;line-height:1.85}.project-preview{flex-basis:99px;width:99px}}
   @media(max-width:370px){.project-card{padding:17px 15px 13px}.project-identity{gap:9px}.project-preview{flex-basis:81px;width:81px}.project-card h3{font-size:17px}.project-icon{flex-basis:36px;width:36px;height:36px}.project-actions{gap:10px}}

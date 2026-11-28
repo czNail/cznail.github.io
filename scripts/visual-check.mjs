@@ -91,9 +91,11 @@ try {
         assert.equal(await page.locator('[data-repository="pg-playground"] .source-link').getAttribute('href'),'https://github.com/czNail/pg-playground');
         assert.equal(await page.locator('.site-ui-nav > a[href="/projects/"]').getAttribute('aria-current'),'page');
         if(repositories.includes('miuread-koreader')){
-          const contribution=page.locator('[data-repository="miuread-koreader"] .contribution-note');
-          assert.equal(await contribution.isVisible(),true);
-          assert.equal(await contribution.locator('a[href*="/commit/"]').count(),1);
+          const contribution=page.locator('[data-repository="miuread-koreader"]');
+          assert.equal(await contribution.locator('.fork-label').isVisible(),true);
+          assert.equal(await contribution.locator('.upstream-link').getAttribute('href'),'https://github.com/miumiupy98-art/miuread-koreader');
+          assert.equal(await contribution.locator('a[href*="/commit/"]').count(),0,'no individual contribution commits in portfolio');
+          assert.equal(await contribution.locator('.contribution-note').count(),0,'same static card layout');
         }
         for(const image of await page.locator('.project-preview img').all()){
           await image.scrollIntoViewIfNeeded();
