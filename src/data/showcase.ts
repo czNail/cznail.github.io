@@ -1,8 +1,14 @@
 // Stable editorial choices. Repository availability still comes from the build snapshot.
 export const featuredRepository = 'pg-playground';
 export const showcase = {
-  order: ['pg-playground', 'pg-handbook', 'totp', 'code-mate'],
+  order: ['pg-playground', 'pg-handbook', 'engineering-notes', 'totp', 'code-mate'],
   details: {
+    'engineering-notes': {
+      description: '回顾技术认知、学习方法、独立设计与工程实践。思维地图、观点卡片和完整笔记来自同一份内容。',
+      features: ['思维地图', '观点卡片', '完整阅读'],
+      preview: '/images/engineering-notes-preview.svg',
+      previewAlt: '工程笔记的思维地图：问题与设计连接技术认知、学习与成长、工程与实现及验证与判断',
+    },
     'ballance-web': {
       description: '控制小球穿过悬空木桥，在惯性、刹车和侧风之间找到平衡。',
       features: ['三段旅程', '三种材质', '键盘与触屏'],

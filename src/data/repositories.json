@@ -125,6 +125,41 @@
         "2026-10-21T05:48:51Z",
         "2026-10-21T05:26:35Z"
       ]
+    },
+    {
+      "name": "engineering-notes",
+      "url": "https://github.com/czNail/engineering-notes",
+      "description": "回顾个人技术认知、学习方法与系统设计经验。",
+      "language": null,
+      "stars": 0,
+      "hasPages": false,
+      "defaultBranch": "main",
+      "revision": "0b5705bec3c25eb7ed78b1ca2307d5927dd2713f",
+      "presentation": {
+        "name": "工程笔记",
+        "label": "工程思维",
+        "description": "回顾个人技术认知、学习方法与系统设计经验。",
+        "tags": [
+          "技术学习",
+          "系统设计",
+          "工程实践"
+        ],
+        "tool": {
+          "url": "https://cznail.github.io/engineering-notes/",
+          "features": [
+            "思维地图",
+            "观点卡片",
+            "完整阅读"
+          ],
+          "status": "available",
+          "subtitle": ""
+        },
+        "image": "/project-icons/engineering-notes-c1cc3049fb98e6c9ccab61ad150a8c43283e4c66.svg"
+      },
+      "lastCommitAt": "2026-11-28T11:56:27Z",
+      "recentCommitDates": [
+        "2026-11-28T11:56:27Z"
+      ]
     }
   ]
 }

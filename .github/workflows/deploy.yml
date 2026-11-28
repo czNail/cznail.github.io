@@ -31,16 +31,21 @@ jobs:
           path: |
             src/data/repositories.json
             src/data/posts.json
+            src/data/engineering-notes/
             public/project-icons/
-          key: catalog-v3-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: catalog-v4-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            catalog-v3-${{ runner.os }}-
+            catalog-v4-${{ runner.os }}-
       - run: npm run refresh:repos
         if: github.event_name != 'schedule'
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Refresh latest published articles
         run: npm run refresh:posts
+      - name: Refresh engineering notes
+        run: node scripts/refresh-engineering-notes.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm test
       - run: npm run check
       - run: npm run build

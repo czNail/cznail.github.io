@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
 import { syncPresentations } from './sync-presentations.mjs';
-import {owner,isEligible,listRepositories,repositoryMetadata,createCatalog} from '../src/lib/catalog.mjs';
+import {owner,isEligible,listRepositories,repositoryMetadata,createCatalog,isHomepageHostedTool} from '../src/lib/catalog.mjs';
 export {isEligible};
 
 export async function collectRepositories(request, previous={repositories:[]}, now=Date.now()) {
@@ -46,7 +46,7 @@ async function main() {
     const tools=createCatalog(snapshot.repositories).tools;
     for(const tool of tools) {
       const repo=snapshot.repositories.find(repo=>repo.name.toLowerCase()===tool.repository.toLowerCase());
-      if(!repo)continue;
+      if(!repo || isHomepageHostedTool(tool.repository, tool.url))continue;
       try {
         const response=await fetch(new URL(tool.url,'https://cznail.github.io'),{method:'HEAD',signal:AbortSignal.timeout(10000)});
         if(response.status===404 || response.status===410)repo.pageAvailable=false;

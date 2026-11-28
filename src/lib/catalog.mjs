@@ -6,6 +6,12 @@ import { toolUrl } from './presentation.mjs';
 /** @typedef {{id:string,repository:string,name:string,subtitle:string,description:string,status:string,url:string,features:string[],icon?:string,image?:string}} Tool */
 
 export const owner = 'czNail';
+// This app is built by the homepage, not by its source repository's Pages site.
+/** @param {string} repository @param {string} url */
+export function isHomepageHostedTool(repository, url) {
+  return repository.toLowerCase() === 'engineering-notes' &&
+    url === 'https://cznail.github.io/engineering-notes/';
+}
 const excluded = new Set(['my-blog', 'cznail.github.io', 'ballance-web']);
 
 export function isEligible(repo) {
@@ -62,7 +68,8 @@ export function createCatalog(repositories, projectDetails = [], toolDetails = [
     if (!declaration) return [];
     const url = toolUrl(declaration.url);
     const ownPages = url && new URL(url).hostname === 'cznail.github.io';
-    if (!url || (ownPages && repo.hasPages === false) || repo.pageAvailable === false || declaration.status !== 'available') return [];
+    if (!url || declaration.status !== 'available') return [];
+    if (!isHomepageHostedTool(repo.name, url) && ((ownPages && repo.hasPages === false) || repo.pageAvailable === false)) return [];
     return [{id:repo.name.toLowerCase(), repository:repo.name, name:project.name, description:project.description,
       subtitle:'', features:[], ...declaration, url, icon:project.icon, image:project.image}];
   });

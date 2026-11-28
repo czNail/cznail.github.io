@@ -128,3 +128,9 @@ npm run refresh:posts
 
 公众号二维码继续使用 `public/images/wechat-qrcode.jpg` 原图，不换色或裁切。原生 dialog 支持 Esc 关闭与焦点返回；禁用 JavaScript 时访问 `/wechat/` 独立关注页。
 
+
+## 工程笔记
+
+站点路径 `/engineering-notes/` 由本主页静态构建；内容源为 [engineering-notes](https://github.com/czNail/engineering-notes) 的五份 Markdown。每次部署（包括每小时定时构建）运行 `node scripts/refresh-engineering-notes.mjs`，固定同一源提交读取全部文档；失败则保留完整快照。访客不会请求 GitHub。思维地图、卡片、阅读视图从同一份 Markdown 生成，跨文档链接转换为页面内锚点。内容修改请提交源仓库，不要手工维护生成快照。
+
+源仓库的 `homepage.json` 声明工具入口。由于页面由本主页托管，只有已注册的工程笔记路径跳过源仓库 Pages 状态和部署前 URL 探测；其余项目的上下线规则不变。
