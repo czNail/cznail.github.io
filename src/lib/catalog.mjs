@@ -6,19 +6,24 @@ import { toolUrl } from './presentation.mjs';
 /** @typedef {{id:string,repository:string,name:string,subtitle:string,description:string,status:string,url:string,features:string[],icon?:string,image?:string}} Tool */
 
 export const owner = 'czNail';
-// This app is built by the homepage, not by its source repository's Pages site.
+// Registered apps built by the homepage, rather than their source repository's Pages site.
+const homepageHostedTools = new Map([
+  ['engineering-notes', 'https://cznail.github.io/engineering-notes/'],
+]);
 /** @param {string} repository @param {string} url */
 export function isHomepageHostedTool(repository, url) {
-  return repository.toLowerCase() === 'engineering-notes' &&
-    url === 'https://cznail.github.io/engineering-notes/';
+  return homepageHostedTools.get(repository.toLowerCase()) === url;
 }
 const excluded = new Set(['my-blog', 'cznail.github.io', 'ballance-web']);
 
 export function isEligible(repo) {
   return repo.owner?.login?.toLowerCase() === owner.toLowerCase() && repo.private === false &&
     !repo.fork && !repo.archived && !repo.disabled &&
-    // GitHub's size estimate can stay at zero after a new Pages site is published.
-    (repo.size > 0 || repo.has_pages === true) && !excluded.has(repo.name.toLowerCase());
+    // Size is an eventual estimate. Registered homepage-hosted tools have no
+    // separate Pages site; keep them as candidates and verify their default-branch
+    // commits in collectRepositories, just like independently hosted tools.
+    (repo.size > 0 || repo.has_pages === true || homepageHostedTools.has(repo.name.toLowerCase())) &&
+    !excluded.has(repo.name.toLowerCase());
 }
 
 // Read every page before replacing anything: a failed/partial response must not clear the page.

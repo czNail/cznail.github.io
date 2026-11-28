@@ -34,3 +34,20 @@ test('公开候选被全部移除时清空推荐，不能把已移除的旧仓�
   const result=await collectRepositories(async()=>[],{repositories:[repo('removed',1)]},now);
   assert.deepEqual(result.repositories,[]);
 });
+
+test('主页托管的工程笔记在size为0、未启用独立Pages时仍会通过真实目录刷新',async()=>{
+  const notes={...raw('engineering-notes'),size:0,has_pages:false};
+  const commit={sha:'a'.repeat(40),commit:{committer:{date:'2026-10-19T00:00:00Z'}}};
+  const request=async path=>path.startsWith('/users/')?[notes,{...raw('empty'),size:0,has_pages:false}]:[commit];
+  const result=await collectRepositories(request,{repositories:[]},now);
+  assert.deepEqual(result.repositories.map(repo=>repo.name),['engineering-notes']);
+  assert.equal(result.repositories[0].revision,commit.sha);
+  assert.equal(result.repositories[0].hasPages,false);
+  // This special case must not resurrect removed, private, archived or genuinely empty repos.
+  for(const flags of [{private:true},{archived:true},{fork:true},{disabled:true}])
+    assert.equal(isEligible({...notes,...flags}),false);
+  const empty=await collectRepositories(async path=>path.startsWith('/users/')?[notes]:[],{repositories:[]},now);
+  assert.deepEqual(empty.repositories,[]);
+  const removed=await collectRepositories(async()=>[],result,now);
+  assert.deepEqual(removed.repositories,[]);
+});
