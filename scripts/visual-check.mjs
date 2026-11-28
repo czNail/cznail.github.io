@@ -65,6 +65,7 @@ try {
         await summary.evaluate(element => element.blur());
         assert.equal(await page.locator('.hero-links a[href="/projects/"]').count(),1);
         assert.equal(await page.locator('.focus-card').isVisible(),true);
+        assert.equal(await page.locator('.focus-card a[href="/projects/"]').isVisible(),true,'works shortcut');
         assert.equal(await page.locator('.project-card').count(),0,'home has no works list');
         assert.equal(await page.locator('.featured-reading,.recommendation').count(),0,'no duplicate recommendations');
         assert.equal(await page.locator('#engineering [data-topic-link]').count(),5);
@@ -81,10 +82,14 @@ try {
         const snapshot=JSON.parse(await readFile('src/data/repositories.json','utf8'));
         assert.deepEqual([...repositories].sort(),snapshot.repositories.map(repo=>repo.name).sort(),'all snapshot repositories are present exactly once');
         assert.equal(new Set(repositories).size,repositories.length);
+        const gridColumns=await page.locator('#projects .project-grid').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+        assert.equal(gridColumns,width===375?1:2,'responsive project grid');
+        assert.ok(await page.locator('#projects .project-card').count()>=1);
+        assert.equal(await page.locator('#contributions .project-card').count(),snapshot.repositories.filter(repo=>repo.fork).length,'fork contributions are separated');
         assert.equal(repositories[0],'pg-playground');
         assert.equal(await page.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'),'https://cznail.github.io/pg-playground/');
         assert.equal(await page.locator('[data-repository="pg-playground"] .source-link').getAttribute('href'),'https://github.com/czNail/pg-playground');
-        assert.equal(await page.locator('.site-ui-nav a[href="/projects/"]').getAttribute('aria-current'),'page');
+        assert.equal(await page.locator('.site-ui-nav > a[href="/projects/"]').getAttribute('aria-current'),'page');
         if(repositories.includes('miuread-koreader')){
           const contribution=page.locator('[data-repository="miuread-koreader"] .contribution-note');
           assert.equal(await contribution.isVisible(),true);

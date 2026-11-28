@@ -24,7 +24,7 @@ const design = engineeringNotes.find(note=>note.id==='design')!;
         <div class="hero-social"><a href={profile.wechat.url} data-wechat-open><Icon name="wechat" size={18}/> 公众号 · 木匠钉子</a><span>与博客同步更新</span></div>
       </div>
       <aside class="focus-card" aria-labelledby="focus-title">
-        <div class="focus-heading"><h2 id="focus-title">关注方向</h2><span>WHAT I EXPLORE</span></div>
+        <div class="focus-heading"><h2 id="focus-title">关注方向</h2><a class="focus-works" href="/projects/">全部作品 <Icon name="right" size={15}/></a></div>
         <div class="focus-row"><span class="focus-icon"><Icon name="layers" size={23}/></span><div><h3>数据库内核</h3><p>PostgreSQL · 存储、事务与并发</p></div></div>
         <div class="focus-row"><span class="focus-icon"><Icon name="network" size={23}/></span><div><h3>系统设计</h3><p>架构、成本模型与工程取舍</p></div></div>
         <div class="focus-row"><span class="focus-icon"><Icon name="book" size={23}/></span><div><h3>技术学习与研究</h3><p>理解系统，独立设计，验证认知</p></div></div>
@@ -68,7 +68,7 @@ const design = engineeringNotes.find(note=>note.id==='design')!;
 .focus-card{padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--site-shadow);min-width:0}
 .focus-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px}
 .focus-heading h2{font-size:18px;letter-spacing:-.02em;margin:0}
-.focus-heading>span{font:10px/1.5 var(--mono);color:var(--muted);letter-spacing:.05em}
+.focus-works{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);white-space:nowrap}.focus-works:hover{text-decoration:underline;text-underline-offset:4px}
 .focus-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
 .focus-row:last-child{padding-bottom:3px}.focus-icon{flex:0 0 39px;height:39px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
 .focus-row h3{font-size:15px;margin:0 0 3px;font-weight:650}.focus-row p{font-size:12px;color:var(--muted);margin:0;line-height:1.6}
