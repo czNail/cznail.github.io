@@ -96,6 +96,28 @@ try {
         const latest = JSON.parse(await readFile('src/data/posts.json', 'utf8'))[0];
         assert.equal(await page.locator('.featured-post').getAttribute('href'),latest.url);
         assert.equal(await page.locator('.post-cover .pattern-reading').isVisible(),true);
+        const homeLayout = await page.evaluate(() => {
+          const rect = selector => document.querySelector(selector).getBoundingClientRect();
+          const grid = selector => getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(' ').length;
+          return {
+            left: rect('.home-page').left, right: rect('.home-page').right,
+            headerLeft: rect('.site-ui-inner').left, headerRight: rect('.site-ui-inner').right,
+            heroColumns: grid('.hero'), writingColumns: grid('.writing-grid'), mapColumns: grid('.home-atlas'),
+            focusLeft: rect('.focus-card').left, articlesLeft: rect('.post-list').left,
+            featuredHeight: rect('.featured-post').height, articlesHeight: rect('.post-list').height,
+            writingTitleSize: getComputedStyle(document.querySelector('#writing-title')).fontSize,
+            mapTitleSize: getComputedStyle(document.querySelector('#engineering-title')).fontSize,
+          };
+        });
+        assert.ok(Math.abs(homeLayout.left-homeLayout.headerLeft)<2 && Math.abs(homeLayout.right-homeLayout.headerRight)<2,'home and navigation share content edges');
+        assert.equal(homeLayout.heroColumns,width===375?1:2);
+        assert.equal(homeLayout.writingColumns,homeLayout.heroColumns);
+        assert.equal(homeLayout.mapColumns,homeLayout.heroColumns);
+        assert.equal(homeLayout.writingTitleSize,homeLayout.mapTitleSize,'consistent section heading sizes');
+        if(width===1280){
+          assert.ok(Math.abs(homeLayout.focusLeft-homeLayout.articlesLeft)<2,'hero and article columns align');
+          assert.ok(Math.abs(homeLayout.featuredHeight-homeLayout.articlesHeight)<2,'article surfaces have matching row height');
+        }
         assert.deepEqual(githubRequests,[],'homepage must not contact GitHub');
       }
       if(path === '/projects/') {
@@ -165,6 +187,23 @@ try {
       await page.close();
     }
     await context.close();
+  }
+  // Homepage-specific breakpoint coverage without rebuilding or opening the other apps.
+  for (const width of [320, 700, 760, 800, 900, 1024]) {
+    const homeContext=await browser.newContext({viewport:{width,height:960},reducedMotion:'reduce'});
+    const homePage=await homeContext.newPage();
+    await homePage.goto(base+'/',{waitUntil:'networkidle'});
+    const metrics=await homePage.evaluate(()=>{
+      const main=document.querySelector('.home-page').getBoundingClientRect();
+      const nav=document.querySelector('.site-ui-inner').getBoundingClientRect();
+      const columns=selector=>getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(' ').length;
+      return {overflow:document.documentElement.scrollWidth>innerWidth+1,alignment:Math.abs(main.left-nav.left)<2&&Math.abs(main.right-nav.right)<2,columns:['.hero','.writing-grid','.home-atlas'].map(columns)};
+    });
+    assert.equal(metrics.overflow,false,`home at ${width}px: horizontal overflow`);
+    assert.equal(metrics.alignment,true,`home at ${width}px: aligned page/header`);
+    assert.deepEqual(metrics.columns,Array(3).fill(width<=760?1:2),`home at ${width}px: common breakpoint`);
+    if(width===800) await homePage.screenshot({path:'artifacts/site-ui/home-800-light.png',fullPage:true});
+    await homeContext.close();
   }
   const context = await browser.newContext();
   const page = await context.newPage();

@@ -59,10 +59,11 @@ const {notes,linkPrefix='',compact=false}=Astro.props;
   .map-node.design{--x:50%;--y:50%;--diameter:158px;border-width:1.5px;background:color-mix(in srgb,var(--design) 12%,var(--card))}
   .map-node.design[aria-current=true]{background:color-mix(in srgb,var(--design) 19%,var(--card))}
   .map-node.design strong{font-size:21px}.map-node.design .node-en{font-size:12px}.map-node.design .node-count{font-size:11px}
+.compact{min-height:360px}
 .compact .map-node.design{border-width:1.5px}
-@media(max-width:1000px){.mind-map{min-height:390px}.map-node{--diameter:107px}.map-node.design{--diameter:140px}}
-@media(max-width:760px){.mind-map{height:350px;min-height:0}.map-node{--diameter:104px}.map-node.design{--diameter:132px}.map-node strong{font-size:14px}.map-node.design strong{font-size:18px}}
-@media(max-width:430px){.mind-map{height:303px}.map-node{--diameter:83px}.map-node.design{--diameter:111px}.map-node strong{font-size:12px}.map-node.design strong{font-size:16px}.node-en{font-size:9px}.map-node.design .node-en{font-size:10px}.node-count,.map-node.design .node-count{font-size:9px}.map-node:after{inset:-4px}.map-legend{top:10px;left:12px;font-size:10px}.map-caption{font-size:10px;bottom:9px}.relation-labels{font-size:14px}}
+@media(max-width:1000px){.mind-map{min-height:390px}.compact{min-height:350px}.map-node{--diameter:107px}.map-node.design{--diameter:140px}}
+@media(max-width:760px){.mind-map{height:350px;min-height:0}.compact{height:340px;min-height:0}.map-node{--diameter:104px}.map-node.design{--diameter:132px}.map-node strong{font-size:14px}.map-node.design strong{font-size:18px}}
+@media(max-width:430px){.mind-map{height:303px}.compact{height:300px}.map-node{--diameter:83px}.map-node.design{--diameter:111px}.map-node strong{font-size:12px}.map-node.design strong{font-size:16px}.node-en{font-size:9px}.map-node.design .node-en{font-size:10px}.node-count,.map-node.design .node-count{font-size:9px}.map-node:after{inset:-4px}.map-legend{top:10px;left:12px;font-size:10px}.map-caption{font-size:10px;bottom:9px}.relation-labels{font-size:14px}}
 @media(max-width:340px){.map-node{--diameter:74px}.map-node.design{--diameter:96px}.map-node strong{font-size:11px}.map-node.design strong{font-size:14px}.node-en{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.map-node,.map-node:after{transition:none}}
 </style>

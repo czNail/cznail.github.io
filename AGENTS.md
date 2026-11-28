@@ -1,7 +1,65 @@
-# Shared site appearance
+# 个人站点维护规范
 
-- `packages/site-ui` provides this site's colors, fonts, logo, navigation, footer and theme behavior. The blog and tools own their navigation and page layout, with a single link back to the homepage.
-- Consumers use the canonical header, footer, navigation and theme runtime, with their application layout and local controls defined locally.
-- After changing this package, update its version and regenerate `node scripts/sync-site-ui.mjs --manifest`. Run build, integrity/theme tests and cross-site visual checks. Review desktop/mobile and light/dark screenshots.
-- Consumers use checked-in, checksum-verified `vendor/site-ui` snapshots and `site-ui.lock.json`. Their scheduled update workflow opens an upgrade PR. Never patch a generated snapshot by hand.
-- Keep old URLs, document search, keyboard navigation, CSP, local storage schemas and tool calculations working. Theme migration may read old preference keys; never clear or migrate business data for a visual change.
+本仓库是木匠钉子（Neil Chen）个人站点的入口与共享 UI 的唯一上游。它不仅是首页，还负责作品目录、工程笔记展示以及独立博客和在线工具之间的视觉与导航一致性。修改前先确认问题归属；仅调整单个页面时，不要为了统一而扩大改动范围。
+
+## 1. 站点结构与职责
+
+| 地址 | 源仓库 | 职责 |
+| --- | --- | --- |
+| `/` | `czNail/cznail.github.io` | 个人介绍与关注方向、写下思考、工程认知地图，依次排列 |
+| `/projects/` | 同上 | 全部公开原创项目及有实际贡献的 Fork |
+| `/engineering-notes/` | 同上（正文来自 `czNail/engineering-notes`） | 思维地图、观点卡片、完整阅读 |
+| `/my-blog/` | `czNail/my-blog` | 技术文章、时间线、标签、归档、搜索 |
+| `/pg-playground/` | `czNail/pg-playground` | 本地 PostgreSQL SQL 实验台 |
+| `/pg-internals-explorer/` | `czNail/pg-internals-explorer` | PostgreSQL 内核机制可视化 |
+| `/totp/` | `czNail/totp` | 本地动态验证码 |
+| `/wechat/`、`/style-guide/`、`/games/` 等 | 主页仓库 | 其他独立页面及兼容入口 |
+
+- 各仓库独立开发、构建与发布。根站使用 Astro + TypeScript 静态构建；不需要后端、登录或数据库服务来展示内容。
+- 主页保留鲨鱼头像、个人介绍、「浏览作品」「阅读博客」、关注方向卡片；卡片右上角为「全部作品」。不恢复旧的「值得一看」、主页作品列表或「动手做点东西」。
+- 最新文章区保留固定书本图案（约 2.35:1），不要求每篇文章额外维护首页封面。
+- 主页只展示工程认知地图及简短引导。点击节点进入工程笔记对应主题；完整观点和正文留在详情页。工程笔记不是小工具。
+- 保留既有 URL、`/#projects`、`/#tools`、公众号、RSS、博客文章链接和锚点。不要创建会遮蔽独立 GitHub Pages 项目的同名 public 目录。
+
+## 2. 统一视觉与排版
+
+- 以主页、作品、工程笔记为站点视觉基准：浅色灰绿色背景，低饱和青绿主色、少量暖色点缀；深色模式使用独立语义色。干净、克制、偏内容阅读，避免密集后台风格、过量装饰和无意义动效。
+- `packages/site-ui` 是品牌标识、语义色、字体、圆角、基础宽度、全局页头、页脚、站点导航、主题脚本的唯一来源。所有独立站点共用同一页头（个人主页、作品、博客、小工具、GitHub、主题按钮）和页脚。
+- 共享外壳与应用职责分离：博客保留文章导航、搜索、目录及适合长文阅读的宽度；SQL 实验台保留工作区；内核演示保留拓扑布局、语义色和播放操作；TOTP 保留账号操作、离线和安全设计。不要强制业务区使用完全相同的组件或宽度。
+- 所有页面从共享 `--site-*` 变量获取基础颜色与字体，可在本地用别名映射，禁止在共享包之外重新定义这些变量。专用图表的语义色可局部定义。共享 CSS 的选择器需限定在外壳内，避免污染应用控件。
+- 普通内容页的主容器以 1120px 为上限；首页与共享页头对齐，桌面两侧各留 40px（中屏 28px，700px 以下 20px）。首页双栏在 760px 以下统一切换单列。宽工作区与窄阅读区可以因功能不同调整。
+- 首页在 `src/pages/index.astro` 中集中维护局部布局：相同级别的标题使用相同字号，正文约 14–15px、次要信息约 11–13px，按钮约 42px 高；同层级卡片的圆角、内边距、栅格间距应一致。当前首页卡片约 16px 圆角、桌面 24px 内边距，栏目之间用留白和细分隔建立节奏。避免仅为填充页面而拉高卡片、硬编码文字行数或破坏比例。
+- 保持内容可读、无横向页面溢出，支持键盘访问、清晰焦点、Esc 关闭菜单、减少动效设置以及无 JS 的静态导航与正文。交互图表必须有真实可用的链接或控制。
+
+## 3. 作品与小工具
+
+- `/projects/` 收录本人全部公开原创仓库（包括已归档、空仓库）；私有、禁用、删除的仓库及未参与的 Fork 不收录。公开性以 GitHub 列表为准，不能用仓库 size、Star、最近提交或是否开通 Pages 作为原创收录门槛。
+- 有实际贡献的公开 Fork 经人工核实后在 `src/lib/contributions.mjs` 的静态名单登记仓库与上游地址；作品页分为原创项目与开源贡献。仅展示项目介绍、Fork 标识、项目及上游链接，不列个人提交、PR、贡献明细或动态统计。
+- 项目目录由 `src/lib/catalog.mjs`、`src/lib/works.mjs` 与构建快照生成。使用统一的响应式 `ProjectCard.astro`，桌面双列、移动端单列，新增项目不能要求额外编写布局、截图或占位图片。
+- 各仓库可用根目录 `homepage.json`（schemaVersion 1）声明名称、简介、类别、标签、图标及可选在线入口；详见 README 的字段和图标约束。长简介、中文展示名称、顺序和预览可在 `src/data/showcase.ts` 选择性润色，未配置的项目仍能展示。图标和预览必须使用安全的本地静态资源。
+- 在线入口与项目收录独立判断。已归档、尚未发布或明确返回 404/410 的在线项目仍保留源码入口。主页承载的工程笔记不能因为其内容仓库未独立开启 Pages 而被隐藏。
+- 小工具菜单只展示实际可用的在线实用工具，排除工程笔记、个人主页、博客和单独管理的游戏；描述独立于作品长简介，简短一行（优先使用短文案或 `tool.subtitle`，不超过 34 字符）。菜单与 `/tools.json` 来自同一目录。
+
+## 4. 内容与静态构建
+
+- GitHub 元数据、项目图标、RSS 与工程笔记只允许在构建环境同步。访客打开页面或工具菜单时不请求 GitHub API、不探测地址、不轮询、不按提交活动或 Star 重新排列。不要引入运行时 CDN 或外部共享脚本。
+- 主页每次成功构建刷新项目、文章与笔记；每小时定时工作流也刷新。失败、限流、临时网络错误或无效内容时保留完整的已验证快照；明确删除或转私有时更新目录。缓存只是降级手段，不是独立内容来源。
+- 博客正文只在 `my-blog` 维护，主页依据已发布 RSS 的发表时间取最新三篇；更新旧文不应改变发布时间顺序。
+- 工程笔记正文只在 `engineering-notes` 的五个扁平 Markdown 中维护：`thinking.md`、`learning.md`、`design.md`、`engineering.md`、`validation.md`。不为可视化另维护观点正文或卡片数据库。
+- 构建时固定同一源提交读取五份文档，经 `parseNote` 提取一级标题、引言、二级标题及首段、回顾问题；正文保留案例和适用边界。同步失败保留完整快照。主页与详情页复用 `EngineeringMap.astro`，只通过参数调整首页尺寸和链接行为。
+- 独立站点的公共导航在构建时由共享 `headerMarkup` / `footerMarkup` 或 `renderPageShell` 生成静态 HTML。CI 可设置 `SITE_UI_SYNC_TOOLS=1` 读取已发布的静态工具目录；本地离线构建和失败时使用共享包固定菜单。不要让浏览器请求目录或注入 HTML 才能使用站点导航。
+
+## 5. 共享包升级与数据安全
+
+- 修改跨站品牌、导航、配色、主题行为时编辑 `packages/site-ui`，更新包版本，执行 `node scripts/sync-site-ui.mjs --manifest` 生成 SHA-256 清单。只改主页局部布局或内容时，不必升级共享包或重发所有消费者。
+- 独立仓库使用 `vendor/site-ui` 与 `site-ui.lock.json` 锁定上游提交和校验值；使用 `node scripts/sync-site-ui.mjs --update` 更新，禁止手工修补生成副本。定时工作流可提出升级 PR，合并后各站独立发布。
+- 保持深浅色主题共享键 `neil-homepage:theme`，允许读取旧主题偏好；不要清空或迁移任何业务存储。视觉改动不得破坏 TOTP CSP、离线缓存、加密与备份格式，或 PostgreSQL 实验台的数据目录、SQL、事务、历史、备份等功能。
+- 公众号二维码保留原图，不裁切、不重新着色。页脚的公众号入口无 JS 时也能进入独立关注页。
+
+## 6. 修改与验收
+
+- 先读取目标仓库及本文件，核实真实代码、工作流和依赖关系；决定是修改共享层、页面层、内容源还是目录同步。保持改动边界清晰，不顺带重构无关业务。
+- 主页改动至少执行 `npm test`、`npm run check`、`npm run build`。本地需要 Node.js 24，RSS 同步及部分测试需要 Python 3。同步脚本的网络失败应有已验证快照回退测试。
+- 共享视觉或跨站导航改动，运行 `Shared site visual checks`：同级五个仓库分别构建；消费者使用 `node scripts/sync-site-ui.mjs --from ../homepage` 验证当前共享源码；在主页执行 `npm run test:visual`。检查七个主要页面的 375/1280px、浅色/深色、菜单、主题、键盘、无 JS、横向溢出和业务导航。首页另检查中间断点和内容边缘对齐。
+- 视觉工作不能只依靠测试通过：审查 `artifacts/site-ui` 截图或实际页面的排版、比例、颜色、移动端可读性。各工具仍执行原有业务测试。
+- 提交后核对 GitHub Actions 的实际构建、测试、Pages 部署和浏览器检查结果；区分已提交、构建通过、部署成功、人工视觉验收。未完成的检查如实说明，不声称已通过。
