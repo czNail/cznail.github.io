@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
 import {parseNote} from '../../lib/engineering-notes.mjs';
 import revision from '../../data/engineering-notes/revision.json';
 import * as thinking from '../../data/engineering-notes/thinking.md';
@@ -16,55 +17,113 @@ const notes = [
   {id:'validation',en:'Validation',module:validation},
 ].map(note=>({...note,...parseNote(note.module.rawContent())}));
 const steps = ['定义问题','识别约束','建立模型','推导与比较','验证与修正'];
+const pointCount = notes.reduce((sum,note)=>sum+note.sections.length,0);
+const modelPositions = [[220,35],[357,93],[305,188],[135,188],[83,93]];
+const flowPositions = [[82,55],[220,55],[358,55],[358,132],[220,132]];
+const navViews = [{id:'map',label:'思维地图',icon:'network'},{id:'cards',label:'观点卡片',icon:'grid'},{id:'reading',label:'完整阅读',icon:'book'}];
 const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所有权|数据流|成本|失败)\s*\|/.test(line)).map(line=>line.split('|').slice(1,3).map(cell=>cell.trim()));
 ---
 <Layout title="工程笔记 · Engineering Notes" description="关于技术学习、系统设计、工程实践与个人成长的思考。">
   <main id="main" class="wrap notes-page">
     <header class="notes-intro">
-      <div>
-        <p class="eyebrow">PERSONAL ENGINEERING NOTES</p>
-        <h1>工程笔记</h1>
+      <div class="intro-main">
+        <p class="eyebrow"><span class="intro-mark"></span> PERSONAL ENGINEERING NOTES</p>
+        <h1>工程笔记 <span>Engineering Notes</span></h1>
         <p class="intro-copy">关于理解系统、独立构建设计与持续成长的一些认识。通过实际工程问题积累，也随着实践不断修正。</p>
       </div>
-      <a class="source-link" href="https://github.com/czNail/engineering-notes">GitHub 仓库 ↗</a>
+      <div class="intro-meta">
+        <a class="source-link" href="https://github.com/czNail/engineering-notes"><Icon name="code" size={16}/> GitHub 仓库 <Icon name="arrow" size={13}/></a>
+        <div class="meta-count"><span><strong>{notes.length}</strong> 个主题</span><span><strong>{pointCount}</strong> 个观点</span></div>
+      </div>
     </header>
     <nav class="view-nav" aria-label="阅读方式">
-      <a href="#map-view" data-view-link="map">思维地图</a>
-      <a href="#cards-view" data-view-link="cards">观点卡片</a>
-      <a href="#reading-view" data-view-link="reading">完整阅读</a>
+      {navViews.map(view=><a href={'#'+view.id+'-view'} data-view-link={view.id}><Icon name={view.icon} size={17}/>{view.label}</a>)}
     </nav>
     <section id="map-view" data-view="map" aria-labelledby="map-title">
-      <div class="section-lead"><h2 id="map-title">工程认知地图</h2><p>围绕问题与设计，探索其他认识如何相互支撑。</p></div>
-      <div class="mind-map">
-        <svg class="map-lines" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke">
-            <path d="M500 160 C370 160 365 77 160 77"/><path d="M500 160 C370 160 365 243 160 243"/>
-            <path d="M500 160 C630 160 635 77 840 77"/><path d="M500 160 C630 160 635 243 840 243"/>
-          </g>
-          <g fill="none" stroke="currentColor" stroke-dasharray="4 7" opacity=".65"><path d="M160 77 V243 M840 77 V243"/></g>
-        </svg>
-        {notes.map(note=><a class:list={['map-node',note.id]} href={'#topic-'+note.id} data-topic-link={note.id}>
-          <span class="node-en">{note.en}</span><strong>{note.title}</strong>
-          <span class="node-topics">{note.sections.slice(0,2).map(section=>section.title).join(' · ')}</span>
-          <span class="node-arrow" aria-hidden="true">↗</span>
-        </a>)}
+      <div class="section-lead"><h2 id="map-title">工程认知地图</h2><p>从一个主题出发，回顾它与其他认识的联系。</p></div>
+      <div class="map-workspace">
+        <div class="mind-map">
+          <div class="map-legend"><span class="legend-dot"></span> 认知、设计与实践</div>
+          <svg class="map-lines" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse cx="320" cy="200" rx="132" ry="125" fill="none" stroke="currentColor" stroke-dasharray="2 7" class="orbit"/>
+            <ellipse cx="320" cy="200" rx="190" ry="171" fill="none" stroke="currentColor" stroke-dasharray="1 9" class="orbit outer"/>
+            <g fill="none" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round">
+              <path class="edge thinking" d="M320 200 C259 200 221 100 115 100"/>
+              <path class="edge learning" d="M320 200 C381 200 419 100 525 100"/>
+              <path class="edge engineering" d="M320 200 C259 200 221 300 115 300"/>
+              <path class="edge validation" d="M320 200 C381 200 419 300 525 300"/>
+              <path class="relation" d="M115 100 Q320 17 525 100 M115 300 Q320 383 525 300"/>
+              <path class="relation" d="M525 100 Q621 200 525 300"/>
+            </g>
+            <g class="relation-labels" fill="currentColor" font-size="11" text-anchor="middle">
+              <text x="320" y="54">认知指导学习</text>
+              <text x="320" y="352">实践检验设计</text>
+            </g>
+            <g fill="currentColor" class="map-particles">
+              <circle cx="214" cy="143" r="2.6"/><circle cx="426" cy="143" r="2.6"/>
+              <circle cx="214" cy="257" r="2.6"/><circle cx="426" cy="257" r="2.6"/>
+              <circle cx="320" cy="75" r="2.2"/><circle cx="320" cy="325" r="2.2"/>
+            </g>
+          </svg>
+          {notes.map(note=><a class:list={['map-node',note.id]} href={'#topic-'+note.id} data-topic-link={note.id}>
+            <span class="node-en">{note.en}</span><strong>{note.title}</strong>
+            <span class="node-count">{note.id==='design'?'独立构建设计':note.sections.length+' 个观点'}</span>
+          </a>)}
+          <span class="map-caption">选择节点 · 展开认识</span>
+        </div>
+        <aside class="topic-details" aria-label="当前主题">
+          {notes.map(note=><article id={'topic-'+note.id} data-topic={note.id} class:list={['topic-panel',note.id]}>
+            <div class="panel-kicker"><span class="topic-dot"></span> {note.en.toUpperCase()} <span class="panel-number">{String(notes.indexOf(note)+1).padStart(2,'0')} / {String(notes.length).padStart(2,'0')}</span></div>
+            <h2>{note.title}</h2>
+            <p class="panel-summary">{note.summary}</p>
+            <div class="preview-head"><span>核心认识</span><span>{note.sections.length} 个观点</span></div>
+            <ul class="preview-points">{note.sections.slice(0,4).map(section=><li><span>{section.title}</span></li>)}</ul>
+            <div class="panel-actions"><a class="expand-link" href={'#detail-'+note.id}>展开观点 <Icon name="right" size={15}/></a><a class="source-link" href={'#read-'+note.id}>完整阅读 <Icon name="arrow" size={13}/></a></div>
+          </article>)}
+        </aside>
       </div>
-      <div class="topic-details">
-        {notes.map(note=><article id={'topic-'+note.id} data-topic={note.id} class="topic-panel">
-          <div class="panel-heading"><div><p class="eyebrow">{note.en.toUpperCase()}</p><h2>{note.title}</h2></div><a class="source-link" href={'#read-'+note.id}>完整阅读 →</a></div>
-          <p class="panel-summary">{note.summary}</p>
+      <div class="topic-expansions">
+        {notes.map(note=><article id={'detail-'+note.id} data-detail={note.id} class:list={['topic-expansion',note.id]}>
+          <header class="expansion-heading"><div><p class="eyebrow"><span class="topic-dot"></span> {note.en.toUpperCase()}</p><h2>{note.title} · 展开</h2></div><a class="source-link" href={'#read-'+note.id}>阅读笔记 <Icon name="arrow" size={13}/></a></header>
           {note.id==='design' && <div class="design-diagrams">
-            <div class="diagram"><h3>从问题出发</h3><div class="step-flow">{steps.map((step,i)=><div class="step"><span>{String(i+1).padStart(2,'0')}</span>{step}</div>)}</div><p>验证结果可能反过来改变问题定义、约束和模型。并非规定的线性流程。</p></div>
-            {models.length > 0 && <div class="diagram"><h3>五种系统模型</h3><div class="model-grid">{models.map(([name,question])=><div><strong>{name}</strong><span>{question}</span></div>)}</div></div>}
+            <figure class="diagram">
+              <figcaption><h3>从问题出发构建设计</h3><span>问题 → 设计 → 验证</span></figcaption>
+              <svg class="concept-figure flow-figure" viewBox="0 0 440 218" role="img" aria-label="从定义问题、识别约束、建立模型到推导比较和验证修正的循环">
+                <g class="flow-lines" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M140 55 H162 M278 55 H300 M358 76 V111 M300 132 H278" />
+                  <path d="M157 51 L162 55 157 59 M295 51 L300 55 295 59 M354 106 L358 111 362 106 M283 128 L278 132 283 136"/>
+                  <path d="M162 132 H82 Q40 132 40 97 V76" stroke-dasharray="4 4"/>
+                  <path d="M36 81 L40 76 44 81"/>
+                </g>
+                {steps.map((step,i)=><g class:list={['flow-step',{last:i===4}]} transform={'translate('+flowPositions[i][0]+' '+flowPositions[i][1]+')'}>
+                  <rect x="-58" y="-21" width="116" height="42" rx="9"/>
+                  <text y="4" text-anchor="middle" font-size="13">{step}</text>
+                </g>)}
+                <text class="diagram-muted" x="82" y="158" font-size="11" text-anchor="middle">修正假设</text>
+                <text class="diagram-muted" x="220" y="199" text-anchor="middle" font-size="11">反馈可以改变问题、约束或模型</text>
+              </svg>
+              <p>不必遵循固定线性流程，验证可能使设计重新开始。</p>
+            </figure>
+            {models.length > 0 && <figure class="diagram">
+              <figcaption><h3>五种系统模型</h3><span>从不同角度理解同一系统</span></figcaption>
+              <svg class="concept-figure model-figure" viewBox="0 0 440 235" role="img" aria-label="语义、所有权、数据流、成本与失败五种模型">
+                <circle class="model-orbit" cx="220" cy="117" r="76" fill="none" stroke-dasharray="2 6"/>
+                {models.slice(0,5).map((_,i)=><line class="model-line" x1="220" y1="117" x2={modelPositions[i][0]} y2={modelPositions[i][1]}/>)}
+                <circle class="model-center" cx="220" cy="117" r="40"/>
+                <text x="220" y="113" text-anchor="middle" font-size="14" font-weight="600">系统</text><text x="220" y="131" text-anchor="middle" font-size="12">设计</text>
+                {models.slice(0,5).map(([name],i)=><g class:list={['model-petal','petal-'+i]} transform={'translate('+modelPositions[i][0]+' '+modelPositions[i][1]+')'}><rect x="-45" y="-17" width="90" height="34" rx="17"/><text y="4" font-size="12" text-anchor="middle">{name}</text></g>)}
+              </svg>
+              <dl class="model-questions">{models.map(([name,question])=><div><dt>{name}</dt><dd>{question}</dd></div>)}</dl>
+            </figure>}
           </div>}
-          <div class="point-list">{note.sections.map(section=><div class="point"><h3>{section.title}</h3><p>{section.summary}</p></div>)}</div>
-          {note.reflection && <div class="reflection"><span>回顾与反思</span><p>{note.reflection}</p></div>}
+          <div class="point-list">{note.sections.map((section,i)=><div class="point"><span class="point-number">{String(i+1).padStart(2,'0')}</span><div><h3>{section.title}</h3><p>{section.summary}</p></div></div>)}</div>
+          {note.reflection && <div class="reflection"><div class="reflection-icon" aria-hidden="true">?</div><div><span>回顾与反思</span><p>{note.reflection}</p></div></div>}
         </article>)}
       </div>
     </section>
     <section id="cards-view" data-view="cards" aria-labelledby="cards-title">
       <div class="section-lead"><h2 id="cards-title">观点卡片</h2><p>从每份笔记的章节首段提取的认识，适合快速回顾。</p></div>
-      {notes.map(note=><section class="card-group"><h3 class="group-title"><span>{note.en}</span> {note.title}</h3><div class="note-cards">{note.sections.map(section=><a class="idea-card" href={'#read-'+note.id}><strong>{section.title}</strong><p>{section.summary}</p><span>阅读原文 →</span></a>)}</div></section>)}
+      {notes.map(note=><section class:list={['card-group',note.id]}><h3 class="group-title"><span class="topic-dot"></span> {note.title} <small>{note.en} · {note.sections.length}</small></h3><div class="note-cards">{note.sections.map((section,i)=><a class="idea-card" href={'#read-'+note.id}><span class="card-index">{String(i+1).padStart(2,'0')}</span><strong>{section.title}</strong><p>{section.summary}</p><span class="card-read">阅读笔记 <Icon name="right" size={14}/></span></a>)}</div></section>)}
     </section>
     <section id="reading-view" data-view="reading" aria-labelledby="reading-title">
       <div class="section-lead"><h2 id="reading-title">完整笔记</h2><p>保留完整论述、示例和适用条件。</p></div>
@@ -88,80 +147,139 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
       if(hash==='cards-view') view='cards';
       else if(hash==='reading-view'||hash.startsWith('read-')) view='reading';
       if(hash.startsWith('topic-')&&ids.includes(hash.slice(6))) topic=hash.slice(6);
+      if(hash.startsWith('detail-')&&ids.includes(hash.slice(7))) topic=hash.slice(7);
       if(hash.startsWith('read-')&&ids.includes(hash.slice(5))) read=hash.slice(5);
       root.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==view;});
       root.querySelectorAll('[data-topic]').forEach(el=>{el.hidden=el.dataset.topic!==topic;});
+      root.querySelectorAll('[data-detail]').forEach(el=>{el.hidden=el.dataset.detail!==topic;});
       root.querySelectorAll('[data-read]').forEach(el=>{el.hidden=el.dataset.read!==read;});
       [['viewLink',view],['topicLink',topic],['readLink',read]].forEach(([key,value])=>{
         const attribute='data-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
         root.querySelectorAll('['+attribute+']').forEach(el=>{if(el.dataset[key]===value)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');});
       });
-      if(scroll&&hash)requestAnimationFrame(()=>document.getElementById(hash)?.scrollIntoView({block:'start',behavior:'instant'}));
+      if(scroll&&hash&&!hash.startsWith('topic-'))requestAnimationFrame(()=>document.getElementById(hash)?.scrollIntoView({block:'start',behavior:'instant'}));
     }
+    root.querySelectorAll('[data-topic-link]').forEach(link=>link.addEventListener('click',event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      const target='#topic-'+link.dataset.topicLink;
+      if(location.hash!==target)history.pushState(null,'',target);
+      sync(false);
+    }));
+    window.addEventListener('popstate',()=>sync(true));
     window.addEventListener('hashchange',()=>sync(true));
     sync(Boolean(location.hash));
   })();
 </script>
 <style>
-  .notes-page{padding:56px 0 72px}
-  .notes-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:32px}
-  .notes-intro .eyebrow{margin-bottom:10px}
-  .notes-intro h1{font-size:clamp(36px,5vw,52px);letter-spacing:-.045em}
-  .intro-copy{max-width:640px;color:var(--muted);margin:15px 0 0;line-height:1.9}
-  .source-link{font-size:13px;color:var(--accent);white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
-  .view-nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:28px;overflow-x:auto}
-  .view-nav a{font-size:14px;padding:12px 18px;border-bottom:2px solid transparent;white-space:nowrap;color:var(--muted)}
-  .view-nav a[aria-current=true]{color:var(--accent);border-color:var(--accent);font-weight:650}
-  .section-lead h2{font-size:23px;margin-bottom:4px}
-  .section-lead p{font-size:14px;color:var(--muted);margin-bottom:22px}
-  .mind-map{position:relative;display:grid;grid-template-columns:1fr 1.05fr 1fr;grid-template-areas:'thinking design engineering' 'learning design validation';gap:28px 38px;align-items:center;padding:28px;min-height:320px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at center,var(--accent-soft),transparent 74%),var(--card);isolation:isolate;margin-bottom:26px}
-  .map-lines{position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.38;z-index:-1;pointer-events:none}
-  .map-node{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0;transition:border-color .15s,box-shadow .15s}
-  .map-node:hover,.map-node[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-  .map-node strong{font-size:19px;line-height:1.4}
-  .map-node .node-en{font:11px var(--mono);letter-spacing:.07em;color:var(--muted)}
-  .node-topics{font-size:12px;line-height:1.65;color:var(--muted)}
-  .node-arrow{position:absolute;top:15px;right:16px;color:var(--accent)}
-  .thinking{grid-area:thinking}.learning{grid-area:learning}.design{grid-area:design;background:var(--accent-soft);padding:26px 22px}.design strong{font-size:24px}.engineering{grid-area:engineering}.validation{grid-area:validation}
-  .topic-panel{padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin:0 0 20px}
-  .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}
-  .panel-heading .eyebrow{margin-bottom:6px}
-  .panel-heading h2{font-size:26px;margin-bottom:0}
-  .panel-summary{margin:14px 0 23px;line-height:1.85;color:var(--muted)}
-  .point-list{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
-  .point{border-top:1px solid var(--line);padding:17px 0}
-  .point h3{font-size:16px;margin:0 0 7px}
+  .notes-page{
+    --thinking:#507c96;--learning:#46856d;--design:#a17b3d;--engineering:#7c7199;--validation:#ad7460;
+    padding:44px 0 54px
+  }
+  :global([data-theme="dark"]) .notes-page{--thinking:#8fb9d2;--learning:#8bc5ab;--design:#d9b779;--engineering:#b9a9d7;--validation:#dfa990}
+  .thinking{--topic:var(--thinking)}.learning{--topic:var(--learning)}.design{--topic:var(--design)}.engineering{--topic:var(--engineering)}.validation{--topic:var(--validation)}
+  .notes-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;margin-bottom:24px}
+  .notes-intro .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;letter-spacing:.14em}
+  .intro-mark{width:19px;height:2px;background:var(--accent)}
+  .notes-intro h1{font-size:clamp(34px,4.2vw,48px);line-height:1.22;letter-spacing:-.055em;display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 15px}
+  .notes-intro h1 span{font-size:15px;font-weight:450;color:var(--muted);letter-spacing:.01em}
+  .intro-copy{max-width:670px;color:var(--muted);margin:12px 0 0;font-size:14px;line-height:1.85}
+  .intro-meta{display:flex;flex-direction:column;align-items:flex-end;gap:13px;flex-shrink:0}
+  .meta-count{display:flex;gap:20px;color:var(--muted);font-size:12px;white-space:nowrap}.meta-count strong{font-size:22px;line-height:1;font-weight:550;color:var(--text);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .source-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);white-space:nowrap}.source-link:hover{text-decoration:underline;text-underline-offset:4px}
+  .view-nav{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;padding:4px;background:color-mix(in srgb,var(--soft) 75%,var(--bg));border:1px solid var(--line);border-radius:10px;margin-bottom:26px}
+  .view-nav a{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;padding:8px 15px;border:1px solid transparent;border-radius:7px;white-space:nowrap;color:var(--muted);line-height:1.5}
+  .view-nav a:hover{color:var(--text)}.view-nav a[aria-current=true]{background:var(--card);border-color:var(--line);color:var(--text);font-weight:600;box-shadow:0 1px 3px #0000000b}
+  .section-lead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .section-lead h2{font-size:19px;letter-spacing:-.02em;margin:0}
+  .section-lead p{font-size:13px;color:var(--muted);margin:0}
+  .map-workspace{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--site-shadow);margin-bottom:40px}
+  .mind-map{position:relative;min-width:0;min-height:420px;isolation:isolate;background:
+    radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--design) 6%,transparent),transparent 68%),
+    radial-gradient(circle,color-mix(in srgb,var(--muted) 15%,transparent) .7px,transparent .9px) 0 0/19px 19px,
+    var(--card)}
+  .map-legend,.map-caption{position:absolute;z-index:1;font-size:11px;color:var(--muted);pointer-events:none}
+  .map-legend{top:16px;left:19px;display:flex;align-items:center;gap:6px}.legend-dot,.topic-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--topic,var(--accent));flex-shrink:0}
+  .map-caption{bottom:12px;left:0;right:0;text-align:center;letter-spacing:.045em}
+  .map-lines{position:absolute;inset:0;width:100%;height:100%;color:var(--muted);z-index:-1;pointer-events:none}
+  .map-lines .orbit{opacity:.23}.map-lines .outer{opacity:.13}
+  .edge{stroke:var(--topic);opacity:.55}.relation{stroke:currentColor;stroke-dasharray:4 7;opacity:.28}
+  .relation-labels{opacity:.72}.map-particles{opacity:.34}
+  .map-node{position:absolute;--diameter:122px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;width:var(--diameter);height:var(--diameter);border:1px solid color-mix(in srgb,var(--topic) 56%,var(--line));border-radius:50%;background:color-mix(in srgb,var(--topic) 10%,var(--card));left:var(--x);top:var(--y);transform:translate(-50%,-50%);box-shadow:0 6px 17px color-mix(in srgb,var(--topic) 11%,transparent);transition:box-shadow .2s,border-color .2s,background .2s;z-index:2}
+  .map-node:after{content:'';position:absolute;inset:-7px;border:1px dashed transparent;border-radius:50%;pointer-events:none;transition:border-color .2s}
+  .map-node:hover,.map-node[aria-current=true]{border-color:var(--topic);background:color-mix(in srgb,var(--topic) 17%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--topic) 14%,transparent),0 8px 25px color-mix(in srgb,var(--topic) 18%,transparent)}
+  .map-node[aria-current=true]:after{border-color:color-mix(in srgb,var(--topic) 65%,transparent)}
+  .map-node:focus-visible{border-radius:50%;outline-offset:9px}
+  .map-node strong{font-size:16px;font-weight:650;letter-spacing:-.035em;line-height:1.35;white-space:nowrap}
+  .node-en{font:10px/1.35 var(--mono);letter-spacing:.02em;color:var(--topic)}
+  .node-count{font-size:10px;color:var(--muted)}
+  .map-node.thinking{--x:18%;--y:25%}.map-node.learning{--x:82%;--y:25%}.map-node.engineering{--x:18%;--y:75%}.map-node.validation{--x:82%;--y:75%}
+  .map-node.design{--x:50%;--y:50%;--diameter:158px;border-width:1.5px;background:color-mix(in srgb,var(--design) 12%,var(--card))}
+  .map-node.design[aria-current=true]{background:color-mix(in srgb,var(--design) 19%,var(--card))}
+  .map-node.design strong{font-size:21px}.map-node.design .node-en{font-size:12px}.map-node.design .node-count{font-size:11px}
+  .topic-details{min-width:0;padding:24px 25px;border-left:1px solid var(--line);background:color-mix(in srgb,var(--card) 93%,var(--bg));display:flex;flex-direction:column;justify-content:center}
+  .topic-panel{min-width:0}
+  .topic-panel+.topic-panel{margin-top:24px}
+  .topic-panel[hidden]+.topic-panel{margin-top:0}
+  .panel-kicker{display:flex;align-items:center;gap:7px;font:11px/1.4 var(--mono);letter-spacing:.08em;color:var(--topic);margin-bottom:9px}
+  .panel-number{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:0}
+  .topic-panel h2{font-size:27px;letter-spacing:-.04em;margin:0 0 9px;line-height:1.4}
+  .panel-summary{margin:0 0 17px;color:var(--muted);font-size:13px;line-height:1.8}
+  .preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--muted);border-top:1px solid var(--line);padding-top:13px}
+  .preview-head span+span{font-weight:400}
+  .preview-points{list-style:none;padding:0;margin:8px 0 17px;display:grid;gap:6px}
+  .preview-points li{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.5}
+  .preview-points li:before{content:'';width:5px;height:5px;flex-shrink:0;border-radius:50%;background:var(--topic);align-self:center}
+  .panel-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .expand-link{display:inline-flex;align-items:center;gap:9px;border:1px solid color-mix(in srgb,var(--topic) 45%,var(--line));background:color-mix(in srgb,var(--topic) 10%,var(--card));color:var(--text);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600}
+  .expand-link:hover{border-color:var(--topic)}
+  .topic-expansion{margin:0 0 30px}
+  .expansion-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:19px}
+  .expansion-heading .eyebrow{display:flex;align-items:center;gap:7px;color:var(--topic);margin-bottom:5px}
+  .expansion-heading h2{font-size:24px;letter-spacing:-.035em;margin:0}
+  .design-diagrams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:24px;align-items:start}
+  .diagram{margin:0;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:19px;min-width:0}
+  .diagram figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+  .diagram h3{font-size:15px;margin:0}
+  .diagram figcaption span,.diagram p{font-size:11px;color:var(--muted);margin:0}
+  .diagram p{line-height:1.75}
+  .concept-figure{display:block;width:100%;height:auto;margin:12px auto 0;overflow:visible}
+  .concept-figure text{fill:var(--text);font-family:var(--sans)}
+  .concept-figure .diagram-muted{fill:var(--muted)}
+  .flow-lines{stroke:color-mix(in srgb,var(--design) 76%,var(--muted))}
+  .flow-step rect{fill:color-mix(in srgb,var(--design) 9%,var(--card));stroke:color-mix(in srgb,var(--design) 48%,var(--line))}
+  .flow-step.last rect{fill:color-mix(in srgb,var(--design) 23%,var(--card));stroke:var(--design)}
+  .model-orbit{stroke:var(--line)}.model-line{stroke:var(--line);stroke-width:1.5}
+  .model-center{fill:color-mix(in srgb,var(--design) 18%,var(--card));stroke:var(--design)}
+  .petal-0{--petal:var(--thinking)}.petal-1{--petal:var(--learning)}.petal-2{--petal:var(--engineering)}.petal-3{--petal:var(--design)}.petal-4{--petal:var(--validation)}
+  .model-petal rect{fill:color-mix(in srgb,var(--petal) 11%,var(--card));stroke:color-mix(in srgb,var(--petal) 57%,var(--line))}
+  .model-questions{display:grid;gap:6px;margin:0;font-size:11px;line-height:1.6}
+  .model-questions div{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px}
+  .model-questions dt{font-weight:600}.model-questions dd{margin:0;color:var(--muted)}
+  .point-list{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:1px;margin-bottom:14px}
+  .point{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:17px 0;min-width:0}
+  .point-number{font:11px/1.65 var(--mono);color:var(--topic);padding-top:3px;flex-shrink:0}
+  .point h3{font-size:16px;letter-spacing:-.015em;margin:0 0 7px}
   .point p{font-size:14px;margin:0;color:var(--muted);line-height:1.85}
-  .reflection{background:var(--soft);border-left:3px solid var(--accent);padding:16px 18px;margin-top:12px;border-radius:0 10px 10px 0}
-  .reflection span{font-size:12px;color:var(--accent);font-weight:600}
-  .reflection p{font-size:14px;line-height:1.85;margin:6px 0 0}
-  .design-diagrams{display:grid;gap:12px;margin-bottom:22px}
-  .diagram{border:1px solid var(--line);border-radius:12px;padding:18px}
-  .diagram h3{font-size:15px;margin:0 0 14px}
-  .diagram p{font-size:12px;color:var(--muted);margin:12px 0 0}
-  .step-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
-  .step{font-size:13px;background:var(--accent-soft);border-radius:8px;padding:12px 8px;text-align:center;position:relative}
-  .step span{display:block;font:11px var(--mono);color:var(--muted);margin-bottom:5px}
-  .step:not(:last-child):after{content:'›';position:absolute;right:-8px;top:40%;color:var(--accent)}
-  .model-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
-  .model-grid div{background:var(--soft);padding:12px;border-radius:8px;min-width:0}
-  .model-grid strong{display:block;font-size:14px;margin-bottom:7px}
-  .model-grid span{display:block;font-size:12px;line-height:1.65;color:var(--muted)}
+  .reflection{display:flex;gap:13px;align-items:flex-start;border:1px solid color-mix(in srgb,var(--topic) 28%,var(--line));background:color-mix(in srgb,var(--topic) 7%,var(--card));padding:17px 19px;margin-top:22px;border-radius:12px}
+  .reflection-icon{flex-shrink:0;width:30px;height:30px;border:1px solid color-mix(in srgb,var(--topic) 50%,var(--line));border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:550;color:var(--topic)}
+  .reflection span{font-size:12px;color:var(--topic);font-weight:600}.reflection p{font-size:14px;line-height:1.85;margin:4px 0 0}
   .card-group{margin-bottom:28px}
-  .group-title{font-size:18px;margin-bottom:12px}.group-title span{font:11px var(--mono);color:var(--muted);margin-right:7px}
-  .note-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  .idea-card{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:0}
-  .idea-card:hover{border-color:var(--accent)}
-  .idea-card strong{font-size:16px;line-height:1.5}
-  .idea-card p{font-size:14px;line-height:1.75;color:var(--muted);margin:10px 0 16px}
-  .idea-card span{font-size:12px;color:var(--accent);margin-top:auto}
-  .reading-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:30px;align-items:start}
-  .reading-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:100px}
-  .reading-nav a{font-size:14px;padding:10px 12px;border-radius:8px;color:var(--muted)}
+  .group-title{display:flex;align-items:baseline;gap:8px;font-size:19px;margin:0 0 12px;letter-spacing:-.025em}
+  .group-title .topic-dot{align-self:center}.group-title small{margin-left:auto;color:var(--muted);font:11px/1.5 var(--mono);letter-spacing:0}
+  .note-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+  .idea-card{position:relative;display:flex;flex-direction:column;padding:18px 19px;border:1px solid var(--line);background:var(--card);border-radius:13px;min-width:0;transition:border-color .15s,background .15s}
+  .idea-card:hover{border-color:var(--topic);background:color-mix(in srgb,var(--topic) 5%,var(--card))}
+  .card-index{font:11px/1.5 var(--mono);color:var(--topic);margin-bottom:8px}.idea-card strong{font-size:16px;line-height:1.5}
+  .idea-card p{font-size:14px;line-height:1.75;color:var(--muted);margin:9px 0 14px}
+  .card-read{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--topic);margin-top:auto}
+  .reading-layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:30px;align-items:start}
+  .reading-nav{display:flex;flex-direction:column;gap:5px;position:sticky;top:100px;border-left:1px solid var(--line);padding:7px 0 7px 8px}
+  .reading-nav a{font-size:14px;padding:9px 12px;border-radius:7px;color:var(--muted)}
   .reading-nav a[aria-current=true]{background:var(--accent-soft);color:var(--text);font-weight:600}
-  .note-document{max-width:820px;background:var(--card);padding:36px;border:1px solid var(--line);border-radius:18px;margin-bottom:20px;overflow-wrap:anywhere}
-  .note-document :global(h1){font-size:29px;margin-bottom:20px}
-  .note-document :global(h2){font-size:21px;margin:32px 0 12px;line-height:1.5}
+  .note-document{max-width:820px;background:var(--card);padding:42px 44px;border:1px solid var(--line);border-radius:16px;margin-bottom:20px;overflow-wrap:anywhere}
+  .note-document :global(h1){font-size:31px;margin-bottom:23px;letter-spacing:-.04em}
+  .note-document :global(h2){font-size:21px;margin:32px 0 12px;line-height:1.5;letter-spacing:-.025em}
   .note-document :global(p){line-height:1.95;margin:0 0 16px}
   .note-document :global(a){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
   .note-document :global(table){display:block;overflow-x:auto;border-collapse:collapse;width:100%;font-size:14px;margin:20px 0}
@@ -170,9 +288,40 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
   .note-document :global(pre){overflow:auto;padding:15px;background:var(--soft);border-radius:8px}
   .notes-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
   [hidden]{display:none!important}
-  @media(max-width:760px){
-    .notes-page{padding-top:30px}.notes-intro{flex-wrap:wrap;margin-bottom:22px;gap:12px}.view-nav a{padding:10px 12px}.mind-map{grid-template-columns:1fr 1fr;grid-template-areas:'design design' 'thinking learning' 'engineering validation';gap:10px;padding:14px;min-height:0}.map-lines{display:none}.map-node{padding:14px 12px}.map-node strong{font-size:16px}.design strong{font-size:21px}.node-arrow{top:10px;right:10px}.node-topics{font-size:11px}.topic-panel{padding:18px}.point-list{grid-template-columns:1fr}.note-cards{grid-template-columns:1fr 1fr}.reading-layout{grid-template-columns:1fr;gap:12px}.reading-nav{position:static;flex-direction:row;flex-wrap:wrap}.reading-nav a{padding:7px 10px}.note-document{padding:22px}.step-flow{grid-template-columns:1fr 1fr}.step:not(:last-child):after{display:none}.model-grid{grid-template-columns:1fr 1fr}
+  @media(max-width:1000px){
+    .map-workspace{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+    .mind-map{min-height:390px}.map-node{--diameter:107px}.map-node.design{--diameter:140px}.topic-details{padding:20px}
   }
-  @media(max-width:430px){.note-cards{grid-template-columns:1fr}.map-node .node-en{font-size:10px}.map-node strong{font-size:15px}.panel-heading{align-items:flex-start}.panel-heading h2{font-size:22px}.note-document{padding:17px}.diagram{padding:12px}}
-  @media(prefers-reduced-motion:reduce){.map-node{transition:none}}
+  @media(max-width:760px){
+    .notes-page{padding-top:26px}
+    .notes-intro{align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+    .notes-intro h1 span{font-size:13px}.intro-copy{font-size:13px;margin-top:9px}
+    .intro-meta{flex-direction:row;align-items:center;justify-content:space-between;width:100%;gap:9px}.meta-count{gap:11px}.meta-count strong{font-size:18px}
+    .view-nav{margin-bottom:21px}.view-nav a{font-size:12px;padding:7px 10px;gap:5px}.view-nav a svg{width:14px;height:14px}
+    .section-lead{gap:4px;margin-bottom:12px;display:block}.section-lead h2{font-size:18px}.section-lead p{font-size:12px}
+    .map-workspace{grid-template-columns:1fr;margin-bottom:28px;border-radius:15px}
+    .mind-map{height:350px;min-height:0}
+    .map-node{--diameter:104px}.map-node.design{--diameter:132px}
+    .map-node strong{font-size:14px}.map-node.design strong{font-size:18px}
+    .topic-details{border-left:0;border-top:1px solid var(--line);padding:19px}
+    .topic-panel h2{font-size:23px}.panel-summary{font-size:13px}
+    .preview-points{grid-template-columns:1fr 1fr;gap:7px 9px}
+    .expansion-heading h2{font-size:21px}.design-diagrams{grid-template-columns:1fr;gap:12px}
+    .diagram{padding:15px}.point-list{grid-template-columns:1fr;column-gap:0}
+    .note-cards{grid-template-columns:1fr 1fr}.reading-layout{grid-template-columns:1fr;gap:12px}
+    .reading-nav{position:static;flex-direction:row;flex-wrap:wrap;border-left:0;padding:0}.reading-nav a{padding:7px 10px;font-size:13px}
+    .note-document{padding:22px}.note-document :global(h1){font-size:26px}
+  }
+  @media(max-width:430px){
+    .mind-map{height:303px}
+    .map-node{--diameter:83px}.map-node.design{--diameter:111px}
+    .map-node strong{font-size:12px}.map-node.design strong{font-size:16px}
+    .node-en{font-size:9px}.map-node.design .node-en{font-size:10px}.node-count,.map-node.design .node-count{font-size:9px}
+    .map-node:after{inset:-4px}.map-legend{top:10px;left:12px;font-size:10px}.map-caption{font-size:10px;bottom:9px}
+    .relation-labels{font-size:14px}
+    .topic-details{padding:16px}.preview-points{grid-template-columns:1fr}
+    .note-cards{grid-template-columns:1fr}.note-document{padding:17px}
+  }
+  @media(max-width:340px){.map-node{--diameter:74px}.map-node.design{--diameter:96px}.map-node strong{font-size:11px}.map-node.design strong{font-size:14px}.node-en{font-size:8px}.view-nav a{padding:7px 8px}}
+  @media(prefers-reduced-motion:reduce){.map-node,.map-node:after,.idea-card{transition:none}}
 </style>
