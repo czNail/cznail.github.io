@@ -1,21 +1,10 @@
 ---
 import Layout from '../../components/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import {parseNote} from '../../lib/engineering-notes.mjs';
+import EngineeringMap from '../../components/EngineeringMap.astro';
 import revision from '../../data/engineering-notes/revision.json';
-import * as thinking from '../../data/engineering-notes/thinking.md';
-import * as learning from '../../data/engineering-notes/learning.md';
-import * as design from '../../data/engineering-notes/design.md';
-import * as engineering from '../../data/engineering-notes/engineering.md';
-import * as validation from '../../data/engineering-notes/validation.md';
-
-const notes = [
-  {id:'thinking',en:'Thinking',module:thinking},
-  {id:'learning',en:'Learning',module:learning},
-  {id:'design',en:'Design',module:design},
-  {id:'engineering',en:'Engineering',module:engineering},
-  {id:'validation',en:'Validation',module:validation},
-].map(note=>({...note,...parseNote(note.module.rawContent())}));
+import {engineeringNotes as notes} from '../../data/engineering-notes';
+const design = notes.find(note=>note.id==='design')!.module;
 const steps = ['定义问题','识别约束','建立模型','推导与比较','验证与修正'];
 const pointCount = notes.reduce((sum,note)=>sum+note.sections.length,0);
 const modelPositions = [[220,35],[357,93],[305,188],[135,188],[83,93]];
@@ -42,35 +31,7 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
     <section id="map-view" data-view="map" aria-labelledby="map-title">
       <div class="section-lead"><h2 id="map-title">工程认知地图</h2><p>从一个主题出发，回顾它与其他认识的联系。</p></div>
       <div class="map-workspace">
-        <div class="mind-map">
-          <div class="map-legend"><span class="legend-dot"></span> 认知、设计与实践</div>
-          <svg class="map-lines" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true">
-            <ellipse cx="320" cy="200" rx="132" ry="125" fill="none" stroke="currentColor" stroke-dasharray="2 7" class="orbit"/>
-            <ellipse cx="320" cy="200" rx="190" ry="171" fill="none" stroke="currentColor" stroke-dasharray="1 9" class="orbit outer"/>
-            <g fill="none" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round">
-              <path class="edge thinking" d="M320 200 C259 200 221 100 115 100"/>
-              <path class="edge learning" d="M320 200 C381 200 419 100 525 100"/>
-              <path class="edge engineering" d="M320 200 C259 200 221 300 115 300"/>
-              <path class="edge validation" d="M320 200 C381 200 419 300 525 300"/>
-              <path class="relation" d="M115 100 Q320 17 525 100 M115 300 Q320 383 525 300"/>
-              <path class="relation" d="M525 100 Q621 200 525 300"/>
-            </g>
-            <g class="relation-labels" fill="currentColor" font-size="11" text-anchor="middle">
-              <text x="320" y="54">认知指导学习</text>
-              <text x="320" y="352">实践检验设计</text>
-            </g>
-            <g fill="currentColor" class="map-particles">
-              <circle cx="214" cy="143" r="2.6"/><circle cx="426" cy="143" r="2.6"/>
-              <circle cx="214" cy="257" r="2.6"/><circle cx="426" cy="257" r="2.6"/>
-              <circle cx="320" cy="75" r="2.2"/><circle cx="320" cy="325" r="2.2"/>
-            </g>
-          </svg>
-          {notes.map(note=><a class:list={['map-node',note.id]} href={'#topic-'+note.id} data-topic-link={note.id}>
-            <span class="node-en">{note.en}</span><strong>{note.title}</strong>
-            <span class="node-count">{note.id==='design'?'独立构建设计':note.sections.length+' 个观点'}</span>
-          </a>)}
-          <span class="map-caption">选择节点 · 展开认识</span>
-        </div>
+        <EngineeringMap notes={notes}/>
         <aside class="topic-details" aria-label="当前主题">
           {notes.map(note=><article id={'topic-'+note.id} data-topic={note.id} class:list={['topic-panel',note.id]}>
             <div class="panel-kicker"><span class="topic-dot"></span> {note.en.toUpperCase()} <span class="panel-number">{String(notes.indexOf(note)+1).padStart(2,'0')} / {String(notes.length).padStart(2,'0')}</span></div>
@@ -194,33 +155,11 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
   .section-lead h2{font-size:19px;letter-spacing:-.02em;margin:0}
   .section-lead p{font-size:13px;color:var(--muted);margin:0}
   .map-workspace{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--site-shadow);margin-bottom:40px}
-  .mind-map{position:relative;min-width:0;min-height:420px;isolation:isolate;background:
-    radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--design) 6%,transparent),transparent 68%),
-    radial-gradient(circle,color-mix(in srgb,var(--muted) 15%,transparent) .7px,transparent .9px) 0 0/19px 19px,
-    var(--card)}
-  .map-legend,.map-caption{position:absolute;z-index:1;font-size:11px;color:var(--muted);pointer-events:none}
-  .map-legend{top:16px;left:19px;display:flex;align-items:center;gap:6px}.legend-dot,.topic-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--topic,var(--accent));flex-shrink:0}
-  .map-caption{bottom:12px;left:0;right:0;text-align:center;letter-spacing:.045em}
-  .map-lines{position:absolute;inset:0;width:100%;height:100%;color:var(--muted);z-index:-1;pointer-events:none}
-  .map-lines .orbit{opacity:.23}.map-lines .outer{opacity:.13}
-  .edge{stroke:var(--topic);opacity:.55}.relation{stroke:currentColor;stroke-dasharray:4 7;opacity:.28}
-  .relation-labels{opacity:.72}.map-particles{opacity:.34}
-  .map-node{position:absolute;--diameter:122px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;width:var(--diameter);height:var(--diameter);border:1px solid color-mix(in srgb,var(--topic) 56%,var(--line));border-radius:50%;background:color-mix(in srgb,var(--topic) 10%,var(--card));left:var(--x);top:var(--y);transform:translate(-50%,-50%);box-shadow:0 6px 17px color-mix(in srgb,var(--topic) 11%,transparent);transition:box-shadow .2s,border-color .2s,background .2s;z-index:2}
-  .map-node:after{content:'';position:absolute;inset:-7px;border:1px dashed transparent;border-radius:50%;pointer-events:none;transition:border-color .2s}
-  .map-node:hover,.map-node[aria-current=true]{border-color:var(--topic);background:color-mix(in srgb,var(--topic) 17%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--topic) 14%,transparent),0 8px 25px color-mix(in srgb,var(--topic) 18%,transparent)}
-  .map-node[aria-current=true]:after{border-color:color-mix(in srgb,var(--topic) 65%,transparent)}
-  .map-node:focus-visible{border-radius:50%;outline-offset:9px}
-  .map-node strong{font-size:16px;font-weight:650;letter-spacing:-.035em;line-height:1.35;white-space:nowrap}
-  .node-en{font:10px/1.35 var(--mono);letter-spacing:.02em;color:var(--topic)}
-  .node-count{font-size:10px;color:var(--muted)}
-  .map-node.thinking{--x:18%;--y:25%}.map-node.learning{--x:82%;--y:25%}.map-node.engineering{--x:18%;--y:75%}.map-node.validation{--x:82%;--y:75%}
-  .map-node.design{--x:50%;--y:50%;--diameter:158px;border-width:1.5px;background:color-mix(in srgb,var(--design) 12%,var(--card))}
-  .map-node.design[aria-current=true]{background:color-mix(in srgb,var(--design) 19%,var(--card))}
-  .map-node.design strong{font-size:21px}.map-node.design .node-en{font-size:12px}.map-node.design .node-count{font-size:11px}
   .topic-details{min-width:0;padding:24px 25px;border-left:1px solid var(--line);background:color-mix(in srgb,var(--card) 93%,var(--bg));display:flex;flex-direction:column;justify-content:center}
   .topic-panel{min-width:0}
   .topic-panel+.topic-panel{margin-top:24px}
   .topic-panel[hidden]+.topic-panel{margin-top:0}
+  .topic-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--topic,var(--accent));flex-shrink:0}
   .panel-kicker{display:flex;align-items:center;gap:7px;font:11px/1.4 var(--mono);letter-spacing:.08em;color:var(--topic);margin-bottom:9px}
   .panel-number{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:0}
   .topic-panel h2{font-size:27px;letter-spacing:-.04em;margin:0 0 9px;line-height:1.4}
@@ -290,7 +229,7 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
   [hidden]{display:none!important}
   @media(max-width:1000px){
     .map-workspace{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-    .mind-map{min-height:390px}.map-node{--diameter:107px}.map-node.design{--diameter:140px}.topic-details{padding:20px}
+    .topic-details{padding:20px}
   }
   @media(max-width:760px){
     .notes-page{padding-top:26px}
@@ -300,9 +239,6 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
     .view-nav{margin-bottom:21px}.view-nav a{font-size:12px;padding:7px 10px;gap:5px}.view-nav a svg{width:14px;height:14px}
     .section-lead{gap:4px;margin-bottom:12px;display:block}.section-lead h2{font-size:18px}.section-lead p{font-size:12px}
     .map-workspace{grid-template-columns:1fr;margin-bottom:28px;border-radius:15px}
-    .mind-map{height:350px;min-height:0}
-    .map-node{--diameter:104px}.map-node.design{--diameter:132px}
-    .map-node strong{font-size:14px}.map-node.design strong{font-size:18px}
     .topic-details{border-left:0;border-top:1px solid var(--line);padding:19px}
     .topic-panel h2{font-size:23px}.panel-summary{font-size:13px}
     .preview-points{grid-template-columns:1fr 1fr;gap:7px 9px}
@@ -313,15 +249,9 @@ const models = design.rawContent().split('\n').filter(line=>/^\|\s*(语义|所�
     .note-document{padding:22px}.note-document :global(h1){font-size:26px}
   }
   @media(max-width:430px){
-    .mind-map{height:303px}
-    .map-node{--diameter:83px}.map-node.design{--diameter:111px}
-    .map-node strong{font-size:12px}.map-node.design strong{font-size:16px}
-    .node-en{font-size:9px}.map-node.design .node-en{font-size:10px}.node-count,.map-node.design .node-count{font-size:9px}
-    .map-node:after{inset:-4px}.map-legend{top:10px;left:12px;font-size:10px}.map-caption{font-size:10px;bottom:9px}
-    .relation-labels{font-size:14px}
     .topic-details{padding:16px}.preview-points{grid-template-columns:1fr}
     .note-cards{grid-template-columns:1fr}.note-document{padding:17px}
   }
-  @media(max-width:340px){.map-node{--diameter:74px}.map-node.design{--diameter:96px}.map-node strong{font-size:11px}.map-node.design strong{font-size:14px}.node-en{font-size:8px}.view-nav a{padding:7px 8px}}
-  @media(prefers-reduced-motion:reduce){.map-node,.map-node:after,.idea-card{transition:none}}
+  @media(max-width:340px){.view-nav a{padding:7px 8px}}
+  @media(prefers-reduced-motion:reduce){.idea-card{transition:none}}
 </style>

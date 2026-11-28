@@ -9,9 +9,10 @@ const primaryUrl = project.toolUrl || project.url;
   <div class="project-body">
     <span class="project-icon"><RepositoryIcon image={project.image} icon={project.icon} size={26}/></span>
     <div class="project-copy">
-      <span class="card-kind">{project.label}</span>
+      <span class="card-kind">{project.label}{project.contribution ? " · Fork / 开源贡献" : ""}{project.archived ? " · 已归档" : project.empty ? " · 暂无提交" : ""}</span>
       <h3><a href={primaryUrl}>{project.name}</a></h3>
       <p>{project.description}</p>
+      {project.contribution && <p class="contribution-note"><strong>我的贡献：</strong>{project.contribution.summary} <a href={project.contribution.evidence}>贡献记录 ↗</a> · <a href={project.contribution.upstream}>上游项目 ↗</a></p>}
       {project.features.length > 0 && <ul class="tags" aria-label="主要功能">{project.features.slice(0, 3).map(feature => <li>{feature}</li>)}</ul>}
     </div>
   </div>
@@ -21,3 +22,4 @@ const primaryUrl = project.toolUrl || project.url;
     {project.toolUrl && <a class="source-link" href={project.url} aria-label={`查看源码：${project.name}`}>查看源码 <Icon name="arrow" size={14}/></a>}
   </div>
 </article>
+<style>.contribution-note{margin-top:9px!important;font-size:12px!important}.contribution-note a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}</style>

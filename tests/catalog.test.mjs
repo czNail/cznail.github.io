@@ -4,7 +4,7 @@ import {createCatalog,listRepositories,repositoryMetadata} from '../src/lib/cata
 const raw=name=>({name,owner:{login:'czNail'},private:false,fork:false,archived:false,disabled:false,size:1,has_pages:true});
 const details=[{name:'旧项目',url:'https://github.com/czNail/deleted',description:'说明',label:'项目',icon:'code',tags:[]}];
 const tool={id:'tool',repository:'tool',name:'工具',status:'available',url:'/tool/'};
-test('新发布的Pages仓库不会因GitHub大小统计延迟而被当作空仓库',async()=>{
+test('公开原创仓库作为目录候选，不因大小、Pages或归档状态排除',async()=>{
   const published={...raw('pg-playground'),size:0};
   const repositories=await listRepositories(async()=>[
     published,
@@ -13,7 +13,7 @@ test('新发布的Pages仓库不会因GitHub大小统计延迟而被当作空仓
     {...published,name:'fork-tool',fork:true},
     {...published,name:'archived-tool',archived:true},
   ]);
-  assert.deepEqual(repositories.map(repo=>repo.name),['pg-playground']);
+  assert.deepEqual(repositories.map(repo=>repo.name),['pg-playground','empty','archived-tool']);
 });
 test('正文与工具目录排除已删除项目；新增公开仓库无需手工录入',()=>{
   const catalog=createCatalog([repositoryMetadata({...raw('new'),language:'C'})],details,[tool]);
@@ -49,4 +49,19 @@ test('无效响应或中途分页失败不产出会清空页面的部分目录',
     throw Error('network');
   }));
   assert.deepEqual(await listRepositories(async()=>[]),[]);
+});
+
+test('贡献过的Fork被收录并附证据；未参与的Fork不进入目录',async()=>{
+  const repos=await listRepositories(async()=>[{...raw('miuread-koreader'),fork:true},{...raw('ordinary-fork'),fork:true}]);
+  assert.deepEqual(repos.map(r=>r.name),['miuread-koreader']);
+  const projects=createCatalog(repos.map(r=>repositoryMetadata(r))).projects;
+  assert.ok(projects[0].contribution.evidence.includes('/commit/'));
+  assert.equal(projects[0].contribution.upstream,'https://github.com/miumiupy98-art/miuread-koreader');
+});
+test('归档和空仓库可以查看源码，但不作为在线工具',()=>{
+  for(const flag of [{archived:true},{empty:true}]){
+    const repo={...repositoryMetadata(raw('tool')),...flag};
+    const catalog=createCatalog([repo],[],[tool]);
+    assert.equal(catalog.projects.length,1);assert.equal(catalog.tools.length,0);
+  }
 });

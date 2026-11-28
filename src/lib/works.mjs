@@ -1,6 +1,6 @@
-/** @typedef {{repository:string,name:string,label:string,category?:string,description:string,tags:string[],url:string,icon:string,image?:string}} Project */
+/** @typedef {{repository:string,name:string,label:string,category?:string,archived?:boolean,empty?:boolean,contribution?:{upstream:string,evidence:string,summary:string},description:string,tags:string[],url:string,icon:string,image?:string}} Project */
 /** @typedef {{repository:string,url:string,features:string[]}} Tool */
-/** @typedef {{description?:string,features?:string[],preview?:string,previewAlt?:string}} WorkDetails */
+/** @typedef {{description?:string,siteUrl?:string,features?:string[],preview?:string,previewAlt?:string}} WorkDetails */
 /** @typedef {Project & {toolUrl?:string,features:string[],preview?:string,previewAlt?:string}} Work */
 
 /** Combine source and app links without duplicating a repository.
@@ -16,7 +16,7 @@ export function createWorks(projects, tools, {order = [], details = {}} = {}) {
     const key = project.repository.toLowerCase();
     const tool = tools.find(item => item.repository.toLowerCase() === key);
     const editorial = details[key] || {};
-    return {...project, ...editorial, toolUrl: tool?.url, features: editorial.features || tool?.features || project.tags};
+    return {...project, ...editorial, toolUrl: tool?.url || (!project.archived && !project.empty ? editorial.siteUrl : undefined), features: editorial.features || tool?.features || project.tags};
   }).sort((a, b) => (positions.get(a.repository.toLowerCase()) ?? Infinity) -
     (positions.get(b.repository.toLowerCase()) ?? Infinity) || a.repository.localeCompare(b.repository, 'en'));
 }

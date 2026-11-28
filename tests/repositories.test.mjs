@@ -5,9 +5,10 @@ import {collectRepositories,isEligible} from '../scripts/refresh-repositories.mj
 const now=Date.parse('2026-10-20T00:00:00Z');
 const repo=(name,days,stars=0,commits=0)=>({name,url:`https://github.com/czNail/${name}`,description:'',language:null,stars,lastCommitAt:new Date(now-days*86400000).toISOString(),recentCommitDates:Array.from({length:commits},()=>new Date(now-86400000).toISOString())});
 const raw=name=>({name,owner:{login:'czNail'},private:false,fork:false,archived:false,disabled:false,size:1,default_branch:'main',description:'description',stargazers_count:3,language:'TypeScript'});
-test('仅收录本人公开原创且可用的项目，排除私有、Fork、归档与主页博客',()=>{
+test('收录所有公开原创及有贡献记录的Fork，包含归档、空仓库、主页和博客',()=>{
   assert.equal(isEligible(raw('visible')),true);
-  for(const override of [{private:true},{fork:true},{archived:true},{disabled:true},{size:0},{owner:{login:'someone-else'}},{name:'my-blog'},{name:'cznail.github.io'}])assert.equal(isEligible({...raw('no'),...override}),false);
+  for(const override of [{private:true},{fork:true},{disabled:true},{owner:{login:'someone-else'}}])assert.equal(isEligible({...raw('no'),...override}),false);
+  for(const override of [{archived:true},{size:0},{name:'my-blog'},{name:'cznail.github.io'},{name:'miuread-koreader',fork:true}])assert.equal(isEligible({...raw('yes'),...override}),true);
 });
 test('元数据分页，提交数据取自默认分支；未返回的项目不会从旧快照复活',async()=>{
   const calls=[],old={repositories:[repo('removed',1)]};
@@ -40,14 +41,16 @@ test('主页托管的工程笔记在size为0、未启用独立Pages时仍会通�
   const commit={sha:'a'.repeat(40),commit:{committer:{date:'2026-10-19T00:00:00Z'}}};
   const request=async path=>path.startsWith('/users/')?[notes,{...raw('empty'),size:0,has_pages:false}]:[commit];
   const result=await collectRepositories(request,{repositories:[]},now);
-  assert.deepEqual(result.repositories.map(repo=>repo.name),['engineering-notes']);
+  assert.deepEqual(result.repositories.map(repo=>repo.name),['engineering-notes','empty']);
   assert.equal(result.repositories[0].revision,commit.sha);
   assert.equal(result.repositories[0].hasPages,false);
-  // This special case must not resurrect removed, private, archived or genuinely empty repos.
-  for(const flags of [{private:true},{archived:true},{fork:true},{disabled:true}])
+  // Public originals stay in works; private, uncurated forks and disabled repositories do not.
+  for(const flags of [{private:true},{fork:true},{disabled:true}])
     assert.equal(isEligible({...notes,...flags}),false);
   const empty=await collectRepositories(async path=>path.startsWith('/users/')?[notes]:[],{repositories:[]},now);
-  assert.deepEqual(empty.repositories,[]);
+  assert.equal(empty.repositories.length,1);
+  assert.equal(empty.repositories[0].empty,true);
+  assert.equal(empty.repositories[0].lastCommitAt,null);
   const removed=await collectRepositories(async()=>[],result,now);
   assert.deepEqual(removed.repositories,[]);
 });

@@ -33,11 +33,10 @@ jobs:
             src/data/posts.json
             src/data/engineering-notes/
             public/project-icons/
-          key: catalog-v4-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: catalog-v5-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            catalog-v4-${{ runner.os }}-
+            catalog-v5-${{ runner.os }}-
       - run: npm run refresh:repos
-        if: github.event_name != 'schedule'
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Refresh latest published articles

@@ -1,6 +1,7 @@
 import snapshot from './repositories.json';
 import { createCatalog } from '../lib/catalog.mjs';
 import { createWorks } from '../lib/works.mjs';
+import { menuTools } from '../lib/tool-menu.mjs';
 import { showcase, featuredRepository } from './showcase';
 export const profile = {
   name: '木匠钉子',
@@ -31,10 +32,7 @@ const catalog = createCatalog(snapshot.repositories, projectDetails);
 export const works = createWorks(catalog.projects, catalog.tools, showcase);
 export const featuredWork = works.find(work => work.repository.toLowerCase() === featuredRepository);
 // Games share the repository catalog, with a dedicated navigation destination.
-const gameRepositories = new Set(works.filter(work => work.category === 'game').map(work => work.repository));
-export const games = works.filter(work => gameRepositories.has(work.repository) && work.toolUrl);
-// Reuse the editorial copy in the header and the public static catalog.
-export const tools = catalog.tools.filter(tool => !gameRepositories.has(tool.repository)).map(tool => ({...tool,
-  description: works.find(work => work.repository === tool.repository)?.description || tool.description,
-}));
-
+const gameRepositories = new Set(works.filter(work => work.category === 'game').map(work => work.repository.toLowerCase()));
+export const games = works.filter(work => gameRepositories.has(work.repository.toLowerCase()) && work.toolUrl);
+// Menu copy is independent from long project descriptions.
+export const tools = menuTools(catalog.tools, gameRepositories);

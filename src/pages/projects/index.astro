@@ -1,0 +1,34 @@
+---
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { works, profile } from '../../data/site';
+const originals=works.filter(project=>!project.contribution).length;
+const contributions=works.length-originals;
+---
+<Layout title="作品 · 木匠钉子" description="木匠钉子的公开原创 GitHub 项目、开源贡献、技术研究与实用工具。">
+  <main id="main" class="wrap projects-page">
+    <header class="projects-heading">
+      <div><p class="eyebrow"><span class="tiny-line"></span> OPEN SOURCE / PROJECTS</p><h1>作品<span class="heading-dot">.</span></h1><p>开源项目、技术研究与实用工具。这里收录我的公开原创仓库，以及有实际贡献的开源项目。</p></div>
+      <div class="projects-meta"><div><strong>{originals}</strong><span>原创项目</span></div><div><strong>{contributions}</strong><span>贡献项目</span></div><a class="text-link" href={profile.github}>GitHub <Icon name="arrow" size={14}/></a></div>
+    </header>
+    <div id="projects" class="project-grid">{works.map(project=><ProjectCard project={project}/>)}{!works.length && <p class="section-note">暂时没有可展示的公开作品。</p>}</div>
+    <p class="catalog-note">项目目录随站点构建同步。Fork 项目附个人贡献记录与上游链接；归档项目保留源码入口。</p>
+  </main>
+  <script>import { startImageFallbacks } from '../../lib/repository-images';startImageFallbacks();</script>
+</Layout>
+<style>
+.projects-page{padding:48px 0 50px;min-height:65vh}
+.projects-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:33px}
+.projects-heading .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.projects-heading h1{font-size:clamp(36px,4.5vw,48px);margin-bottom:10px}
+.projects-heading p:last-child{color:var(--muted);max-width:640px;font-size:15px;margin:0;line-height:1.85}
+.projects-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;white-space:nowrap;color:var(--muted);font-size:11px}
+.projects-meta>div{display:grid;gap:4px;text-align:center}
+.projects-meta strong{font-size:28px;font-weight:600;line-height:1;color:var(--text)}
+.projects-meta .text-link{font-size:13px;color:var(--accent)}
+.projects-page :global(.project-card){padding:23px 25px;gap:22px}
+.projects-page :global(.project-card p){max-width:none;line-height:1.85}
+.catalog-note{font-size:12px;color:var(--muted);margin-top:24px}
+@media(max-width:700px){.projects-page{padding-top:29px}.projects-heading{align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:23px}.projects-heading p:last-child{font-size:14px}.projects-meta strong{font-size:22px}.projects-page :global(.project-card){padding:18px;gap:14px}}
+</style>

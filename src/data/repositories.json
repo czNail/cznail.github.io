@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-10-28T06:05:23.019Z",
+  "fetchedAt": "2026-11-28T12:05:36Z",
   "repositories": [
     {
       "name": "code-mate",
@@ -33,7 +33,10 @@
         "2026-09-04T08:14:47Z",
         "2026-09-04T08:14:34Z",
         "2026-09-04T08:14:16Z"
-      ]
+      ],
+      "archived": false,
+      "empty": false,
+      "fork": false
     },
     {
       "name": "pg-playground",
@@ -77,7 +80,10 @@
         "2026-10-23T02:04:12Z",
         "2026-10-23T01:43:31Z",
         "2026-10-23T01:16:11Z"
-      ]
+      ],
+      "archived": false,
+      "empty": false,
+      "fork": false
     },
     {
       "name": "totp",
@@ -124,7 +130,10 @@
         "2026-10-21T05:52:47Z",
         "2026-10-21T05:48:51Z",
         "2026-10-21T05:26:35Z"
-      ]
+      ],
+      "archived": false,
+      "empty": false,
+      "fork": false
     },
     {
       "name": "engineering-notes",
@@ -159,6 +168,117 @@
       "lastCommitAt": "2026-11-28T11:56:27Z",
       "recentCommitDates": [
         "2026-11-28T11:56:27Z"
+      ],
+      "archived": false,
+      "empty": false,
+      "fork": false
+    },
+    {
+      "name": "my-blog",
+      "description": "个人博客与想法",
+      "language": "Astro",
+      "hasPages": true,
+      "url": "https://github.com/czNail/my-blog",
+      "stars": 0,
+      "archived": false,
+      "empty": false,
+      "fork": false,
+      "defaultBranch": "main",
+      "revision": "febcf1d42190e59104e47c619d17835cac47e367",
+      "presentation": null,
+      "lastCommitAt": "2026-11-28T06:44:04Z",
+      "recentCommitDates": [
+        "2026-11-28T06:44:04Z"
+      ]
+    },
+    {
+      "name": "cznail.github.io",
+      "description": "木匠钉子（Neil Chen）的个人主页",
+      "language": "JavaScript",
+      "hasPages": true,
+      "url": "https://github.com/czNail/cznail.github.io",
+      "stars": 0,
+      "archived": false,
+      "empty": false,
+      "fork": false,
+      "defaultBranch": "main",
+      "revision": "20d91758febadfa0ebed35eefe618f5995ee62a3",
+      "presentation": null,
+      "lastCommitAt": "2026-11-28T12:05:36Z",
+      "recentCommitDates": [
+        "2026-11-28T12:05:36Z"
+      ]
+    },
+    {
+      "name": "pg-internals-explorer",
+      "description": "交互式演示 PostgreSQL 内核各模块的工作机制。",
+      "language": "JavaScript",
+      "hasPages": true,
+      "url": "https://github.com/czNail/pg-internals-explorer",
+      "stars": 0,
+      "archived": false,
+      "empty": false,
+      "fork": false,
+      "defaultBranch": "main",
+      "revision": "a31512b51caa70f370d295812c5790c8626d3d2c",
+      "presentation": {
+        "name": "PostgreSQL 内核演示",
+        "description": "交互式演示 PostgreSQL 内核各模块的工作机制。",
+        "label": "数据库内核",
+        "tags": [
+          "PostgreSQL",
+          "交互演示"
+        ],
+        "tool": {
+          "url": "https://cznail.github.io/pg-internals-explorer/",
+          "features": [
+            "全局架构与对象流动",
+            "模块机制单步回放"
+          ],
+          "status": "available",
+          "subtitle": ""
+        },
+        "image": "/project-icons/pg-internals-explorer-33e344764361302f5831ad1775c1113b78866925.svg"
+      },
+      "lastCommitAt": "2026-11-11T03:10:25Z",
+      "recentCommitDates": [
+        "2026-11-11T03:10:25Z"
+      ]
+    },
+    {
+      "name": "Stellane",
+      "description": "Branchable PostgreSQL data environments for agentic applications.",
+      "language": "TypeScript",
+      "hasPages": false,
+      "url": "https://github.com/czNail/Stellane",
+      "stars": 0,
+      "archived": false,
+      "empty": false,
+      "fork": false,
+      "defaultBranch": "main",
+      "revision": "265b32bb11560f5d62b28bdcafc4905b99f36300",
+      "presentation": null,
+      "lastCommitAt": "2026-11-17T06:55:33Z",
+      "recentCommitDates": [
+        "2026-11-17T06:55:33Z"
+      ]
+    },
+    {
+      "name": "miuread-koreader",
+      "description": "觅阅 MiuRead：适用于 Kindle 的非官方 KOReader 微信读书（WeRead）插件，支持书架、下载、划线与想法、阅读时长和进度同步",
+      "language": "Lua",
+      "hasPages": false,
+      "fork": true,
+      "url": "https://github.com/czNail/miuread-koreader",
+      "stars": 0,
+      "archived": false,
+      "empty": false,
+      "defaultBranch": "main",
+      "revision": "8aac230130e952c851e30df567f6515b0a4c3f8d",
+      "presentation": null,
+      "lastCommitAt": "2026-10-08T06:05:46Z",
+      "recentCommitDates": [
+        "2026-10-08T06:05:46Z"
       ]
     }
   ]

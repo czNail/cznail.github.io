@@ -26,7 +26,7 @@ try {
   for (const width of [375, 1280]) for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width, height: 960 }, reducedMotion: 'reduce' });
     await context.addInitScript(theme => localStorage.setItem('neil-homepage:theme', theme), theme);
-    for (const path of ['/', '/engineering-notes/', '/my-blog/', '/totp/']) {
+    for (const path of ['/', '/projects/', '/engineering-notes/', '/my-blog/', '/totp/']) {
       const page = await context.newPage();
       const errors = [];
       const githubRequests = [];
@@ -42,7 +42,7 @@ try {
       assert.equal(style.theme, theme, `${path}: theme`);
       assert.equal(style.overflow, false, `${path} at ${width}px: horizontal overflow`);
       assert.deepEqual(errors, [], `${path}: browser errors`);
-      if (path !== '/' && path !== '/engineering-notes/') {
+      if (!['/', '/projects/', '/engineering-notes/'].includes(path)) {
         assert.equal(await page.locator('.site-ui-header, .site-ui-footer, .tools-menu').count(), 0, `${path}: homepage navigation`);
         const home = page.getByRole('link', { name: '返回个人主页', exact: true });
         assert.equal(await home.count(), 1, `${path}: one return link`);
@@ -57,59 +57,46 @@ try {
         await summary.click();
         const menu = page.locator('.site-ui-header .tools-popover');
         await menu.locator('a[href="/totp/"], a[href="https://cznail.github.io/totp/"]').waitFor();
-        assert.equal(await menu.locator('a[href="/#tools"]').isVisible(), true);
-        assert.equal(await menu.locator('a[href="https://cznail.github.io/engineering-notes/"]').isVisible(), true, 'engineering notes tool entry');
+        assert.equal(await menu.locator('a[href="/projects/"]').isVisible(), true);
+        assert.equal(await menu.locator('a[href="https://cznail.github.io/engineering-notes/"]').count(), 0, 'notes are not a utility');
+        assert.ok(await menu.locator('[data-tools-list] small').evaluateAll(items=>items.every(item=>item.textContent.length<=34)), 'short tool descriptions');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('.site-ui-header details').getAttribute('open'), null);
         await summary.evaluate(element => element.blur());
-        const cards = page.locator('#projects .project-card');
-        const repositories = await cards.evaluateAll(elements => elements.map(element => element.dataset.repository));
-        assert.equal(new Set(repositories).size, repositories.length, 'a work must only appear once');
-        assert.equal(repositories[0], 'pg-playground', 'editorial order');
-        const playground = page.locator('[data-catalog-preview] [data-repository="pg-playground"]');
-        assert.equal(await playground.locator('.work-primary').getAttribute('href'), 'https://cznail.github.io/pg-playground/');
-        assert.equal(await playground.locator('.source-link').getAttribute('href'), 'https://github.com/czNail/pg-playground');
-        assert.equal(await page.locator('.recommendation').getAttribute('data-repository'), 'pg-playground');
-        assert.equal(await page.locator('#tools').count(), 1, 'old tools deep link');
-        assert.deepEqual(githubRequests, [], 'homepage/menu must not contact GitHub');
+        assert.equal(await page.locator('.hero-links a[href="/projects/"]').count(),1);
+        assert.equal(await page.locator('.focus-card').isVisible(),true);
+        assert.equal(await page.locator('.project-card').count(),0,'home has no works list');
+        assert.equal(await page.locator('.featured-reading,.recommendation').count(),0,'no duplicate recommendations');
+        assert.equal(await page.locator('#engineering [data-topic-link]').count(),5);
+        assert.equal(await page.locator('#engineering [data-topic-link="learning"]').getAttribute('href'),'/engineering-notes/#topic-learning');
+        assert.ok(await page.locator('#writing').evaluate(e=>Boolean(e.compareDocumentPosition(document.querySelector('#engineering')) & Node.DOCUMENT_POSITION_FOLLOWING)));
         const latest = JSON.parse(await readFile('src/data/posts.json', 'utf8'))[0];
-        assert.equal(await page.locator('.featured-reading').getAttribute('href'), latest.url, 'hero recommends the latest published article');
-        assert.equal(await page.locator('.featured-post').getAttribute('href'), latest.url, 'writing card uses the same latest article');
-        assert.equal(await page.locator('.post-cover .pattern-reading').isVisible(), true, 'fixed book art');
-        assert.equal(await page.locator('.post-cover img').count(), 0, 'article cover does not replace the book art');
-        // Lazy previews in the native "more works" disclosure only load after
-        // it opens. Waiting to scroll a hidden image can otherwise hang CI.
-        const moreWorks = page.locator('[data-catalog-more="projects"]');
-        const expandWorks = await moreWorks.isVisible();
-        if (expandWorks) await moreWorks.locator('summary').click();
-        const visibleCards = cards.filter({ visible: true });
-        assert.equal(await visibleCards.evaluateAll(elements => elements.every(card =>
-          Math.abs(card.getBoundingClientRect().width - card.parentElement.clientWidth) < 1
-        )), true, 'every work fills its row, including expanded works');
-        if (width === 1280 && theme === 'light') {
-          const rowsStayStable = await page.locator('[data-catalog-preview="projects"]').evaluate(grid => {
-            const first = grid.firstElementChild;
-            const width = first.getBoundingClientRect().width;
-            const extra = first.cloneNode(true);
-            grid.append(extra);
-            let addedWidth;
-            try {
-              addedWidth = [first, extra].map(card => card.getBoundingClientRect().width);
-            } finally {
-              extra.remove();
-            }
-            return addedWidth.every(value => value === width) && first.getBoundingClientRect().width === width;
-          });
-          assert.equal(rowsStayStable, true, 'adding or removing a work keeps the row width');
+        assert.equal(await page.locator('.featured-post').getAttribute('href'),latest.url);
+        assert.equal(await page.locator('.post-cover .pattern-reading').isVisible(),true);
+        assert.deepEqual(githubRequests,[],'homepage must not contact GitHub');
+      }
+      if(path === '/projects/') {
+        const cards=page.locator('.project-card');
+        const repositories=await cards.evaluateAll(elements=>elements.map(element=>element.dataset.repository));
+        const snapshot=JSON.parse(await readFile('src/data/repositories.json','utf8'));
+        assert.deepEqual([...repositories].sort(),snapshot.repositories.map(repo=>repo.name).sort(),'all snapshot repositories are present exactly once');
+        assert.equal(new Set(repositories).size,repositories.length);
+        assert.equal(repositories[0],'pg-playground');
+        assert.equal(await page.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'),'https://cznail.github.io/pg-playground/');
+        assert.equal(await page.locator('[data-repository="pg-playground"] .source-link').getAttribute('href'),'https://github.com/czNail/pg-playground');
+        assert.equal(await page.locator('.site-ui-nav a[href="/projects/"]').getAttribute('aria-current'),'page');
+        if(repositories.includes('miuread-koreader')){
+          const contribution=page.locator('[data-repository="miuread-koreader"] .contribution-note');
+          assert.equal(await contribution.isVisible(),true);
+          assert.equal(await contribution.locator('a[href*="/commit/"]').count(),1);
         }
-        for (const image of await page.locator('.project-preview img:visible, .post-cover img:visible').all()) {
+        for(const image of await page.locator('.project-preview img').all()){
           await image.scrollIntoViewIfNeeded();
-          await image.evaluate(element => element.decode());
-          assert.ok(await image.evaluate(element => element.naturalWidth > 0), 'preview image must load');
+          await image.evaluate(element=>element.decode());
+          assert.ok(await image.evaluate(element=>element.naturalWidth>0));
         }
-        if (expandWorks) await moreWorks.locator('summary').click();
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.deepEqual(githubRequests,[],'works page must not contact GitHub');
+        await page.evaluate(()=>window.scrollTo(0,0));
       }
       if (path === '/engineering-notes/') {
         assert.equal(await page.locator('[data-topic="design"]').isVisible(), true, 'default design topic');
@@ -162,19 +149,22 @@ try {
   await other.goto(base + '/');
   await other.locator('[data-site-theme]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  await other.goto(base + '/projects/');
   const workCount = await other.locator('.project-card').count();
   await context.close();
   const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: {width:375,height:960} });
   const staticPage = await noJS.newPage();
   await staticPage.goto(base + '/');
-  assert.equal(await staticPage.locator('.project-card').count(), workCount, 'all works must render without JS');
+  assert.equal(await staticPage.locator('#engineering [data-topic-link]').count(),5,'home atlas works without JS');
   await staticPage.locator('.site-ui-header summary').click();
   assert.equal(await staticPage.locator('.site-ui-header .tools-popover').isVisible(), true, 'native menu works without JS');
+  await staticPage.goto(base + '/projects/');
+  assert.equal(await staticPage.locator('.project-card').count(),workCount,'all works render without JS');
   assert.equal(await staticPage.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'), 'https://cznail.github.io/pg-playground/');
   await staticPage.goto(base + '/engineering-notes/');
   assert.equal(await staticPage.locator('.note-document:visible').count(), 5, 'all notes are readable without JS');
   await noJS.close();
-  console.log('Four sites: desktop/mobile, light/dark, navigation and cross-tab theme checks passed. Screenshots: artifacts/site-ui');
+  console.log('All site views: desktop/mobile, light/dark, navigation and cross-tab theme checks passed. Screenshots: artifacts/site-ui');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

@@ -54,7 +54,8 @@ test('static menus carry their catalog without a browser refresh and keep old an
   const html = headerMarkup({active:'home',staticTools:true,tools:[{name:'实验台',url:'/pg-playground/'}]});
   assert.match(html, /data-tools-static/);
   assert.doesNotMatch(html, /href="\/#projects"/);
-  assert.match(html, /href="\/#tools"/);
+  assert.match(html, /href="\/projects\/"[^>]*>作品<\/a>/);
+  assert.match(html, /href="\/projects\/">浏览全部作品/);
   assert.match(html, /href="\/pg-playground\/"/);
   assert.doesNotMatch(headerMarkup(), /data-tools-static/);
 });

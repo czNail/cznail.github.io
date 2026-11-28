@@ -11,19 +11,20 @@ export async function collectRepositories(request, previous={repositories:[]}, n
   for(const repo of repos) {
     const old=previous.repositories.find(item=>item.name===repo.name);
     // If the default branch cannot be read, retain its previous verified commit data.
-    let dates;
+    let dates = old?.recentCommitDates ?? [];
     let revision = old?.revision ?? null;
+    let empty = old?.empty ?? false;
     try {
       const commits=await request(`/repos/${owner}/${encodeURIComponent(repo.name)}/commits?sha=${encodeURIComponent(repo.default_branch)}&per_page=20`);
       if(!Array.isArray(commits))throw Error('Invalid commit response');
-      revision = commits[0]?.sha ?? revision;
+      revision=commits[0]?.sha ?? null;
       dates=commits.map(item=>item.commit?.committer?.date).filter(date=>typeof date==='string'&&Number.isFinite(Date.parse(date)));
-      if(!dates.length)continue;
-    } catch {
-      if(!old)continue;
-      dates=old.recentCommitDates.length?old.recentCommitDates:old.lastCommitAt?[old.lastCommitAt]:[];
+      empty=commits.length===0;
+    } catch(error) {
+      if(error.status===409) { empty=true; revision=null; dates=[]; }
+      else if(!dates.length && old?.lastCommitAt)dates=[old.lastCommitAt];
     }
-    repositories.push({...repositoryMetadata(repo, old),revision,lastCommitAt:dates[0]??null,recentCommitDates:dates});
+    repositories.push({...repositoryMetadata(repo, old),revision,empty,lastCommitAt:dates[0]??null,recentCommitDates:dates});
   }
   return {fetchedAt:new Date(now).toISOString(),repositories};
 }
