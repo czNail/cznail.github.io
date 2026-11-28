@@ -55,8 +55,18 @@ test('static menus carry their catalog without a browser refresh and keep old an
   assert.match(html, /data-tools-static/);
   assert.doesNotMatch(html, /href="\/#projects"/);
   assert.match(html, /href="\/projects\/"[^>]*>作品<\/a>/);
-  assert.match(html, /href="\/projects\/">浏览全部作品/);
+  assert.match(html, /href="\/projects\/"[^>]*>浏览全部作品/);
   assert.match(html, /href="\/pg-playground\/"/);
-  assert.doesNotMatch(headerMarkup(), /data-tools-static/);
+  assert.match(headerMarkup(), /data-tools-static/);
+  assert.doesNotMatch(headerMarkup({staticTools:false}), /data-tools-static/);
 });
 
+
+test('all independent sites have static navigation and a short offline tool menu',()=>{
+  const html=headerMarkup({active:'pg-playground'});
+  assert.match(html,/data-tools-static/);
+  assert.match(html,/data-current-section="tools"/);
+  assert.match(html,/pg-playground[^>]*aria-current="page"/);
+  assert.match(html,/pg-internals-explorer/);
+  assert.doesNotMatch(html,/engineering-notes/);
+});
