@@ -1,7 +1,7 @@
 // Stable editorial choices. Repository availability still comes from the build snapshot.
 export const featuredRepository = 'pg-playground';
 export const showcase = {
-  order: ['pg-playground', 'pg-internals-explorer', 'engineering-notes', 'stellane', 'my-blog', 'totp', 'code-mate', 'miuread-koreader', 'cznail.github.io'],
+  order: ['pg-playground', 'engineering-notes', 'stellane', 'my-blog', 'totp', 'code-mate', 'miuread-koreader', 'cznail.github.io'],
   details: {
     'miuread-koreader': {
       name: "觅阅 MiuRead", label: "阅读插件", icon: "book",

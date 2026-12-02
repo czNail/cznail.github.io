@@ -57,7 +57,6 @@ try {
       const items=headerMenu.locator('[data-tools-list] a');
       assert.ok(await items.count()>=1);
       assert.equal(await headerMenu.locator('a[href*="/engineering-notes/"]').count(),0);
-      assert.equal(await headerMenu.locator('[data-repository="pg-internals-explorer"]').count(),0,'the repository-only game has no tool entry');
       assert.ok(await headerMenu.locator('small').evaluateAll(nodes=>nodes.every(node=>node.textContent.length<=34)));
       await page.keyboard.press('Escape');
       assert.equal(await headerMenu.getAttribute('open'),null);
@@ -125,11 +124,6 @@ try {
         assert.ok(await page.locator('#projects .project-card').count()>=1);
         assert.equal(await page.locator('#contributions .project-card').count(),snapshot.repositories.filter(repo=>repo.fork).length,'fork contributions are separated');
         assert.equal(repositories[0],'pg-playground');
-        const designGame=page.locator('[data-repository="pg-internals-explorer"].project-card');
-        if (await designGame.count()) {
-          assert.equal(await designGame.locator('.work-primary').getAttribute('href'),'https://github.com/czNail/pg-internals-explorer');
-          assert.equal(await designGame.locator('.availability').count(),0);
-        }
         assert.equal(await page.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'),'https://cznail.github.io/pg-playground/');
         assert.equal(await page.locator('[data-repository="pg-playground"] .source-link').getAttribute('href'),'https://github.com/czNail/pg-playground');
         assert.equal(await page.locator('.site-ui-nav > a[href="/projects/"]').getAttribute('aria-current'),'page');

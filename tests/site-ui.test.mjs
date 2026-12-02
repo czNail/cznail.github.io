@@ -67,6 +67,5 @@ test('all independent sites have static navigation and a short offline tool menu
   assert.match(html,/data-tools-static/);
   assert.match(html,/data-current-section="tools"/);
   assert.match(html,/pg-playground[^>]*aria-current="page"/);
-  assert.doesNotMatch(html,/pg-internals-explorer/);
   assert.doesNotMatch(html,/engineering-notes/);
 });

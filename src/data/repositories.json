@@ -210,50 +210,6 @@
       ]
     },
     {
-      "name": "pg-internals-explorer",
-      "description": "交互式演示 PostgreSQL 内核各模块的工作机制。",
-      "language": "JavaScript",
-      "hasPages": true,
-      "url": "https://github.com/czNail/pg-internals-explorer",
-      "stars": 0,
-      "archived": false,
-      "empty": false,
-      "fork": false,
-      "defaultBranch": "main",
-      "revision": "c2ad2609ea8eac81ea2807b5dd015971fe22ef31",
-      "presentation": {
-        "name": "数据库设计推演",
-        "description": "从报摊的一行账出发，与 AI 一起检验自己的数据库设计。",
-        "label": "工程设计",
-        "tags": [
-          "数据库设计",
-          "AI 游戏",
-          "工程笔记"
-        ]
-      },
-      "lastCommitAt": "2026-12-02T07:56:06Z",
-      "recentCommitDates": [
-        "2026-12-02T07:56:06Z",
-        "2026-12-02T07:46:25Z",
-        "2026-12-02T07:37:36Z",
-        "2026-12-02T07:36:57Z",
-        "2026-11-28T12:34:19Z",
-        "2026-11-28T12:33:31Z",
-        "2026-11-11T03:10:25Z",
-        "2026-11-11T02:43:56Z",
-        "2026-11-11T02:20:18Z",
-        "2026-11-11T01:56:20Z",
-        "2026-11-11T01:34:39Z",
-        "2026-11-10T13:26:51Z",
-        "2026-11-10T13:24:19Z",
-        "2026-11-10T13:16:46Z",
-        "2026-11-10T13:05:35Z",
-        "2026-11-10T12:50:37Z",
-        "2026-11-10T12:20:04Z",
-        "2026-11-10T12:07:30Z"
-      ]
-    },
-    {
       "name": "Stellane",
       "description": "Branchable PostgreSQL data environments for agentic applications.",
       "language": "TypeScript",

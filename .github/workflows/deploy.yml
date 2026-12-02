@@ -33,9 +33,9 @@ jobs:
             src/data/posts.json
             src/data/engineering-notes/
             public/project-icons/
-          key: catalog-v6-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: catalog-v6-${{ runner.os }}-${{ hashFiles('src/data/repositories.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            catalog-v6-${{ runner.os }}-
+            catalog-v6-${{ runner.os }}-${{ hashFiles('src/data/repositories.json') }}-
       - run: npm run refresh:repos
         env:
           GITHUB_TOKEN: ${{ github.token }}
