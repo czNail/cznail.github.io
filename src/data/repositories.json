@@ -220,29 +220,37 @@
       "empty": false,
       "fork": false,
       "defaultBranch": "main",
-      "revision": "a31512b51caa70f370d295812c5790c8626d3d2c",
+      "revision": "c2ad2609ea8eac81ea2807b5dd015971fe22ef31",
       "presentation": {
-        "name": "PostgreSQL 内核演示",
-        "description": "交互式演示 PostgreSQL 内核各模块的工作机制。",
-        "label": "数据库内核",
+        "name": "数据库设计推演",
+        "description": "从报摊的一行账出发，与 AI 一起检验自己的数据库设计。",
+        "label": "工程设计",
         "tags": [
-          "PostgreSQL",
-          "交互演示"
-        ],
-        "tool": {
-          "url": "https://cznail.github.io/pg-internals-explorer/",
-          "features": [
-            "全局架构与对象流动",
-            "模块机制单步回放"
-          ],
-          "status": "available",
-          "subtitle": ""
-        },
-        "image": "/project-icons/pg-internals-explorer-33e344764361302f5831ad1775c1113b78866925.svg"
+          "数据库设计",
+          "AI 游戏",
+          "工程笔记"
+        ]
       },
-      "lastCommitAt": "2026-11-11T03:10:25Z",
+      "lastCommitAt": "2026-12-02T07:56:06Z",
       "recentCommitDates": [
-        "2026-11-11T03:10:25Z"
+        "2026-12-02T07:56:06Z",
+        "2026-12-02T07:46:25Z",
+        "2026-12-02T07:37:36Z",
+        "2026-12-02T07:36:57Z",
+        "2026-11-28T12:34:19Z",
+        "2026-11-28T12:33:31Z",
+        "2026-11-11T03:10:25Z",
+        "2026-11-11T02:43:56Z",
+        "2026-11-11T02:20:18Z",
+        "2026-11-11T01:56:20Z",
+        "2026-11-11T01:34:39Z",
+        "2026-11-10T13:26:51Z",
+        "2026-11-10T13:24:19Z",
+        "2026-11-10T13:16:46Z",
+        "2026-11-10T13:05:35Z",
+        "2026-11-10T12:50:37Z",
+        "2026-11-10T12:20:04Z",
+        "2026-11-10T12:07:30Z"
       ]
     },
     {

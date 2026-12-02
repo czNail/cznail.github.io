@@ -1,6 +1,5 @@
 const shortCopy = new Map([
   ['pg-playground','在线 SQL 与执行计划'],
-  ['pg-internals-explorer','PostgreSQL 内核交互演示'],
   ['pg-handbook','数据库工程工作台'],
   ['totp','本地动态验证码'],
 ]);

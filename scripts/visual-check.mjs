@@ -4,7 +4,7 @@ import { readFile, stat, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const roots = { '/my-blog': resolve('../my-blog/dist'), '/totp': resolve('../totp/dist'), '/pg-playground': resolve('../pg-playground/dist'), '/pg-internals-explorer': resolve('../pg-internals-explorer/dist'), '': resolve('dist') };
+const roots = { '/my-blog': resolve('../my-blog/dist'), '/totp': resolve('../totp/dist'), '/pg-playground': resolve('../pg-playground/dist'), '': resolve('dist') };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = createServer(async (request, response) => {
   try {
@@ -26,7 +26,7 @@ try {
   for (const width of [375, 1280]) for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width, height: 960 }, reducedMotion: 'reduce' });
     await context.addInitScript(theme => localStorage.setItem('neil-homepage:theme', theme), theme);
-    for (const path of ['/', '/projects/', '/engineering-notes/', '/my-blog/', '/totp/', '/pg-playground/', '/pg-internals-explorer/']) {
+    for (const path of ['/', '/projects/', '/engineering-notes/', '/my-blog/', '/totp/', '/pg-playground/']) {
       const page = await context.newPage();
       const errors = [];
       const githubRequests = [];
@@ -57,18 +57,12 @@ try {
       const items=headerMenu.locator('[data-tools-list] a');
       assert.ok(await items.count()>=1);
       assert.equal(await headerMenu.locator('a[href*="/engineering-notes/"]').count(),0);
+      assert.equal(await headerMenu.locator('[data-repository="pg-internals-explorer"]').count(),0,'the repository-only game has no tool entry');
       assert.ok(await headerMenu.locator('small').evaluateAll(nodes=>nodes.every(node=>node.textContent.length<=34)));
       await page.keyboard.press('Escape');
       assert.equal(await headerMenu.getAttribute('open'),null);
       if(path==='/my-blog/') assert.equal(await page.getByRole('navigation',{name:'博客导航'}).isVisible(),true);
       if(path==='/pg-playground/') assert.equal(await page.locator('#editor').isVisible(),true);
-      if(path==='/pg-internals-explorer/') {
-        assert.equal(await page.locator('#stage').isVisible(),true);
-        await page.locator('#nav-labs').click();
-        await page.locator('#labs').waitFor({state:'visible'});
-        await page.locator('#nav-overview').click();
-        await page.locator('#overview').waitFor({state:'visible'});
-      }
       assert.deepEqual(githubRequests,[],`${path}: no live GitHub requests`);
       const button = page.locator('[data-site-theme]');
       await button.click();
@@ -131,6 +125,11 @@ try {
         assert.ok(await page.locator('#projects .project-card').count()>=1);
         assert.equal(await page.locator('#contributions .project-card').count(),snapshot.repositories.filter(repo=>repo.fork).length,'fork contributions are separated');
         assert.equal(repositories[0],'pg-playground');
+        const designGame=page.locator('[data-repository="pg-internals-explorer"].project-card');
+        if (await designGame.count()) {
+          assert.equal(await designGame.locator('.work-primary').getAttribute('href'),'https://github.com/czNail/pg-internals-explorer');
+          assert.equal(await designGame.locator('.availability').count(),0);
+        }
         assert.equal(await page.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'),'https://cznail.github.io/pg-playground/');
         assert.equal(await page.locator('[data-repository="pg-playground"] .source-link').getAttribute('href'),'https://github.com/czNail/pg-playground');
         assert.equal(await page.locator('.site-ui-nav > a[href="/projects/"]').getAttribute('aria-current'),'page');
@@ -209,7 +208,7 @@ try {
   const page = await context.newPage();
   await page.goto(base + '/');
   await page.locator('[data-site-theme]').click();
-  for (const path of ['/my-blog/', '/totp/', '/pg-playground/', '/pg-internals-explorer/']) {
+  for (const path of ['/my-blog/', '/totp/', '/pg-playground/']) {
     await page.goto(base + path);
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark', `theme lost entering ${path}`);
   }
@@ -231,7 +230,7 @@ try {
   assert.equal(await staticPage.locator('[data-repository="pg-playground"] .work-primary').getAttribute('href'), 'https://cznail.github.io/pg-playground/');
   await staticPage.goto(base + '/engineering-notes/');
   assert.equal(await staticPage.locator('.note-document:visible').count(), 5, 'all notes are readable without JS');
-  for (const path of ['/my-blog/','/totp/','/pg-playground/','/pg-internals-explorer/']) {
+  for (const path of ['/my-blog/','/totp/','/pg-playground/']) {
     await staticPage.goto(base+path);
     assert.equal(await staticPage.locator('.site-ui-header').count(),1,`${path}: shared navigation is static HTML`);
     await staticPage.locator('.site-ui-header summary').click();

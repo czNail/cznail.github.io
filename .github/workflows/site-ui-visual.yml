@@ -33,10 +33,6 @@ jobs:
         with:
           repository: czNail/pg-playground
           path: pg-playground
-      - uses: actions/checkout@v4
-        with:
-          repository: czNail/pg-internals-explorer
-          path: pg-internals-explorer
       - uses: pnpm/action-setup@v4
         with:
           version: 11.1.2
@@ -46,10 +42,10 @@ jobs:
           node-version: '24'
       - name: Use the current shared source in all consumers
         run: |
-          for app in my-blog totp pg-playground pg-internals-explorer; do
+          for app in my-blog totp pg-playground; do
             (cd "$app" && node scripts/sync-site-ui.mjs --from ../homepage)
           done
-      - name: Build all five sites
+      - name: Build homepage and three consumers
         run: |
           cd homepage
           npm ci
@@ -66,9 +62,6 @@ jobs:
           cd ../pg-playground
           npm ci
           npm run build
-          cd ../pg-internals-explorer
-          node --test
-          node scripts/build.mjs
       - run: npx playwright install --with-deps chromium
         working-directory: homepage
       - run: npm run test:visual

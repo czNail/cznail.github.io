@@ -25,11 +25,6 @@ export const showcase = {
       features: ["技术文章","源码研究","RSS"],
       siteUrl: "https://cznail.github.io/my-blog/",
     },
-    'pg-internals-explorer': {
-      name: "PostgreSQL 内核演示", label: "数据库内核", icon: "layers",
-      description: "通过交互式运行拓扑和单步动画，观察 PostgreSQL 进程、共享内存、文件存储和数据流。涵盖 Shared Buffers、WAL 与检查点、MVCC、Heap / HOT 以及 VACUUM，适合结合源码与文档研究内核行为。演示采用 PostgreSQL 18 的简化教学模型。",
-      features: ["运行拓扑","内核机制","单步演示"],
-    },
     'engineering-notes': {
       name: "工程笔记", label: "工程方法", icon: "network",
       description: "持续记录个人在技术学习、系统研究、独立设计与工程实践中的认识和方法，关注技术知识的有效期、约束与成本模型、模块边界、故障推理及认知修正。通过工程认知地图、观点卡片和完整笔记回顾这些认识，内容从同一份 Markdown 生成。",
